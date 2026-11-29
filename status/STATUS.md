@@ -2,14 +2,14 @@
 
 # Progress: KritvaOS/kritvaos-community
 
-Derived snapshot of the kritva-program status view, taken 2026-11-29T14:35:59Z at baseline v17 (APPROVED). It can lag the program. The program view is the record: [https://github.com/KritvaOS/kritva-program/blob/main/v2/tracking/STATUS_VIEW.md](https://github.com/KritvaOS/kritva-program/blob/main/v2/tracking/STATUS_VIEW.md).
+Derived snapshot of the kritva-program status view, taken 2026-11-29T14:55:35Z at baseline v17 (APPROVED). It can lag the program. The program view is the record: [https://github.com/KritvaOS/kritva-program/blob/main/v2/tracking/STATUS_VIEW.md](https://github.com/KritvaOS/kritva-program/blob/main/v2/tracking/STATUS_VIEW.md).
 
 This repository sends facts only and earns no program credit by itself. Acceptance is decided by kritva-program, and this file never approves anything.
 
 ## Accepted progress
 
 ```text
-Accepted weight: 39.0%  (71 / 182 weight, 21 of 45 tasks)
+Accepted weight: 41.0%  (71 / 173 weight, 21 of 43 tasks)
 ████████░░░░░░░░░░░░
 ```
 
@@ -23,11 +23,10 @@ Accepted weight over total weight, where total covers completed Foundation work,
 | M1 Studio | `░░░░░░░░░░░░░░░░░░░░` | 0 / 12 | 0.0% |
 | M2 Build & Artifact | `░░░░░░░░░░░░░░░░░░░░` | 0 / 18 | 0.0% |
 | M3 Control Plane | `░░░░░░░░░░░░░░░░░░░░` | 0 / 43 | 0.0% |
-| M4 Booking & Commercial | `░░░░░░░░░░░░░░░░░░░░` | 0 / 9 | 0.0% |
 | M5 Execution | `░░░░░░░░░░░░░░░░░░░░` | 0 / 10 | 0.0% |
 | M7 Live & Results | `░░░░░░░░░░░░░░░░░░░░` | 0 / 13 | 0.0% |
 | M8 Production | `░░░░░░░░░░░░░░░░░░░░` | 0 / 6 | 0.0% |
-| **All** | `████████░░░░░░░░░░░░` | **71 / 182** | **39.0%** |
+| **All** | `████████░░░░░░░░░░░░` | **71 / 173** | **41.0%** |
 
 Milestone dates are owner-approved planning dates in the program, not delivery commitments.
 
@@ -81,8 +80,6 @@ Owner-approved V2 planning scope that is not in the baseline yet. Weights are es
 | `PROPOSED-NEW-COMMUNITY-009-02` | Authorization allow/deny conformance tests | M3 | 5 | NOT_STARTED | NOT BASELINED |
 | `PROPOSED-NEW-COMMUNITY-010-01` | Control Plane service conformance harness and traceability | M3 | 5 | NOT_STARTED | NOT BASELINED |
 | `PROPOSED-NEW-COMMUNITY-010-02` | API, lifecycle and authorization integration tests | M3 | 5 | NOT_STARTED | NOT BASELINED |
-| `PROPOSED-NEW-COMMUNITY-011-01` | Studio workflow model | M4 | 5 | NOT_STARTED | NOT BASELINED |
-| `PROPOSED-NEW-COMMUNITY-011-02` | Demonstrable Studio sample-project workflow | M4 | 4 | NOT_STARTED | NOT BASELINED |
 | `PROPOSED-NEW-COMMUNITY-013-01` | Simulator job execution orchestration | M5 | 5 | NOT_STARTED | NOT BASELINED |
 | `PROPOSED-NEW-COMMUNITY-013-02` | Deterministic execution and result handoff | M5 | 5 | NOT_STARTED | NOT BASELINED |
 | `PROPOSED-NEW-COMMUNITY-015` | Live and results public documentation | M7 | 3 | NOT_STARTED | NOT BASELINED |
@@ -96,7 +93,7 @@ Owner-approved V2 planning scope that is not in the baseline yet. Weights are es
 |---|---|---|
 | Execution | 21 of 21 baselined tasks reported COMPLETE by this repository | this repository's own report |
 | Evidence | no evidence gap recorded for this repository in the program's evidence health | the program's CI run verification |
-| Acceptance | 71 / 182 weight (bar above) | kritva-program approvals |
+| Acceptance | 71 / 173 weight (bar above) | kritva-program approvals |
 | Release readiness | READY for the program; this progress figure is not readiness | program gates |
 
 Reported execution is not acceptance, and a bar is not release readiness. Refresh this file by running `tools/publish_repo_progress.py` in kritva-program and merging the resulting pull request here.
