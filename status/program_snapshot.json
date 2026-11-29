@@ -2,7 +2,7 @@
   "baseline_tasks": {
     "accepted_tasks": 0,
     "baseline_tasks": 0,
-    "rows": 24
+    "rows": 22
   },
   "evidence_notes": [],
   "execution": {
@@ -34,12 +34,6 @@
       "point": 43,
       "rows": 9
     },
-    "M4": {
-      "accepted": 0,
-      "baseline": 0,
-      "point": 9,
-      "rows": 2
-    },
     "M5": {
       "accepted": 0,
       "baseline": 0,
@@ -62,7 +56,7 @@
   "program": {
     "baseline_approved": true,
     "baseline_version": 17,
-    "generated_at": "2026-11-29T14:35:59Z",
+    "generated_at": "2026-11-29T14:55:35Z",
     "release_state": "READY",
     "view": "https://github.com/KritvaOS/kritva-program/blob/main/v2/tracking/STATUS_VIEW.md"
   },
@@ -420,24 +414,6 @@
       "milestone": "M3",
       "title": "API, lifecycle and authorization integration tests",
       "weight": 5
-    },
-    {
-      "accepted": false,
-      "execution": "NOT_STARTED",
-      "id": "PROPOSED-NEW-COMMUNITY-011-01",
-      "kind": "planned",
-      "milestone": "M4",
-      "title": "Studio workflow model",
-      "weight": 5
-    },
-    {
-      "accepted": false,
-      "execution": "NOT_STARTED",
-      "id": "PROPOSED-NEW-COMMUNITY-011-02",
-      "kind": "planned",
-      "milestone": "M4",
-      "title": "Demonstrable Studio sample-project workflow",
-      "weight": 4
     },
     {
       "accepted": false,
