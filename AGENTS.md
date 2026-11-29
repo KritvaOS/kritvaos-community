@@ -1034,6 +1034,8 @@ A pull request should clearly describe:
 
 For architecture-impacting changes, include the relevant ADR.
 
+Every push command is given together with this text: the title and body of the pull request, filled in on `.github/PULL_REQUEST_TEMPLATE.md`, in a `gh pr create --draft --base main --head <branch> --title ... --body-file -` block directly after the push. Never hand over a push command without it.
+
 ---
 
 ## 32. Human Review Boundaries
@@ -1325,6 +1327,7 @@ These rules apply in addition to everything above and follow the program's gover
 - Do not add `Claude-Session:` or session-URL trailers to commit messages or pull request descriptions; `commit-message-check` rejects them. A `Co-Authored-By:` line is allowed.
 - Commit and PR standard (kritva-program D-053, v2/planning/ACCEPTANCE_STANDARD.md section 4): `type(scope): summary` (types feat, fix, docs, refactor, test, build, ci, chore, perf, revert, security) with one `Task:` or `Tasks:` footer, `Tasks: None (reason)` only on a docs or chore commit that implements no task; the merge method is a merge commit; PR text follows `.github/PULL_REQUEST_TEMPLATE.md`. Check with `python3 scripts/security/check_commit_format.py --range origin/main..HEAD`. This repository adopted the format under D-061: `commit-message-check` runs this check on every pull request.
 - Work on a branch and open a pull request; do not push to `main`, force-push shared branches or rewrite history without the owner's explicit approval.
+- Every push command comes with its pull-request text (default). Whenever you give or run a command that pushes a branch, put the PR text in the same instruction: a `gh pr create --draft --base main --head <branch> --title "<type(scope): summary>" --body-file - <<'EOF' ... EOF` block directly after the push, with a body that follows `.github/PULL_REQUEST_TEMPLATE.md` (every heading, with "Not applicable" where it does not apply). Never hand over a push command without it, and never put a `Claude-Session:` line or session link in the PR text.
 - `status/status.json` is a generated planning report. Regenerate it, do not edit it by hand. Repository edits never create program credit: credit comes only from the baseline, approvals and evidence recorded in `KritvaOS/kritva-program`.
 - Program decisions are recorded in `KritvaOS/kritva-program` (`v2/DECISIONS.md`). Dinesh decides; AI advice is advisory.
 - `main` requires `secret-scan`, `commit-message-check` and Code Owner review (owner statement, D-040; not independently verified). With one owner the PR author cannot self-approve: use the owner bypass or a second reviewer.
