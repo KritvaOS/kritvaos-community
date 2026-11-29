@@ -285,6 +285,7 @@ Commit messages follow the Kritva commit standard (kritva-program decision D-053
 - Do not add a `Claude-Session:` trailer or a claude.ai session link. A `Co-Authored-By:` line is allowed.
 - Check your commits with `python3 scripts/security/check_commit_format.py --range origin/main..HEAD`; the `commit-message-check` workflow runs the same check.
 - Before you push, run `git fetch origin` and `make preflight`. It runs the CI checks that can run on your machine (header and README checks, commit message, format and DCO sign-off checks, status checks, and the debug build with tests) and lists every failure instead of stopping at the first. `make hooks-install` makes `git push` run it for you, and `git push --no-verify` skips it once. It does not run `secret-scan` or the Release, ASan and UBSan builds, so CI can still fail on those. [README.md](README.md) lists the exact steps.
+- Every push command comes with its pull-request text (default). Whenever you give or run a command that pushes a branch, put the PR text in the same instruction: a `gh pr create --draft --base main --head <branch> --title "<type(scope): summary>" --body-file - <<'EOF' ... EOF` block directly after the push, with a body that follows `.github/PULL_REQUEST_TEMPLATE.md` (every heading, with "Not applicable" where it does not apply). Never hand over a push command without it, and never put a `Claude-Session:` line or session link in the PR text.
 
 Examples:
 
