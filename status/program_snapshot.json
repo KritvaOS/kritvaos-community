@@ -2,7 +2,7 @@
   "baseline_tasks": {
     "accepted_tasks": 0,
     "baseline_tasks": 0,
-    "rows": 30
+    "rows": 24
   },
   "evidence_notes": [],
   "execution": {
@@ -25,8 +25,8 @@
     "M2": {
       "accepted": 0,
       "baseline": 0,
-      "point": 26,
-      "rows": 6
+      "point": 18,
+      "rows": 4
     },
     "M3": {
       "accepted": 0,
@@ -37,14 +37,14 @@
     "M4": {
       "accepted": 0,
       "baseline": 0,
-      "point": 18,
-      "rows": 4
+      "point": 9,
+      "rows": 2
     },
     "M5": {
       "accepted": 0,
       "baseline": 0,
-      "point": 19,
-      "rows": 4
+      "point": 10,
+      "rows": 2
     },
     "M7": {
       "accepted": 0,
@@ -61,8 +61,8 @@
   },
   "program": {
     "baseline_approved": true,
-    "baseline_version": 15,
-    "generated_at": "2026-11-20T16:12:49Z",
+    "baseline_version": 17,
+    "generated_at": "2026-11-29T14:35:59Z",
     "release_state": "READY",
     "view": "https://github.com/KritvaOS/kritva-program/blob/main/v2/tracking/STATUS_VIEW.md"
   },
@@ -352,24 +352,6 @@
     {
       "accepted": false,
       "execution": "NOT_STARTED",
-      "id": "PROPOSED-NEW-COMMUNITY-005-01",
-      "kind": "planned",
-      "milestone": "M2",
-      "title": "SDK package and build manifest",
-      "weight": 4
-    },
-    {
-      "accepted": false,
-      "execution": "NOT_STARTED",
-      "id": "PROPOSED-NEW-COMMUNITY-005-02",
-      "kind": "planned",
-      "milestone": "M2",
-      "title": "Clean-environment SDK installation and import tests",
-      "weight": 4
-    },
-    {
-      "accepted": false,
-      "execution": "NOT_STARTED",
       "id": "PROPOSED-NEW-COMMUNITY-007-01",
       "kind": "planned",
       "milestone": "M3",
@@ -460,24 +442,6 @@
     {
       "accepted": false,
       "execution": "NOT_STARTED",
-      "id": "PROPOSED-NEW-COMMUNITY-012-01",
-      "kind": "planned",
-      "milestone": "M4",
-      "title": "SDK developer API and CLI",
-      "weight": 4
-    },
-    {
-      "accepted": false,
-      "execution": "NOT_STARTED",
-      "id": "PROPOSED-NEW-COMMUNITY-012-02",
-      "kind": "planned",
-      "milestone": "M4",
-      "title": "SDK examples, documentation and clean-environment tests",
-      "weight": 5
-    },
-    {
-      "accepted": false,
-      "execution": "NOT_STARTED",
       "id": "PROPOSED-NEW-COMMUNITY-013-01",
       "kind": "planned",
       "milestone": "M5",
@@ -491,24 +455,6 @@
       "kind": "planned",
       "milestone": "M5",
       "title": "Deterministic execution and result handoff",
-      "weight": 5
-    },
-    {
-      "accepted": false,
-      "execution": "NOT_STARTED",
-      "id": "PROPOSED-NEW-COMMUNITY-014-01",
-      "kind": "planned",
-      "milestone": "M5",
-      "title": "SDK job submit, status and cancel integration",
-      "weight": 4
-    },
-    {
-      "accepted": false,
-      "execution": "NOT_STARTED",
-      "id": "PROPOSED-NEW-COMMUNITY-014-02",
-      "kind": "planned",
-      "milestone": "M5",
-      "title": "SDK result retrieval and error handling",
       "weight": 5
     },
     {
