@@ -15,7 +15,7 @@ Created     : 20-11-2026
 
 # Actuator Driver Safety Contract
 
-This note records what a real actuator driver, and the integrator who deploys it, must provide on top of the KOS-I3 hardware abstraction and the KOS-I4 Nexus/Edge layer. Today only mock devices and a simulated transport exist, so nothing here has been exercised against physical hardware. It approves nothing: the KOS-I3 and KOS-I4 human safety reviews remain independent, open gates.
+This note records what a real actuator driver, and the integrator who deploys it, must provide on top of the KOS-I3 hardware abstraction and the KOS-I4 Nexus/Edge layer. Today only mock devices and a simulated transport exist, so nothing here has been exercised against physical hardware. It approves nothing. The KOS-I3 and KOS-I4 human safety reviews are recorded as CLOSED in the kritva-program ledger (C014 and C015; owner's review; reviewer independence not stated in the ledger; software contract only), and a closure does not approve a physical actuator deployment.
 
 ## What the software already guarantees
 

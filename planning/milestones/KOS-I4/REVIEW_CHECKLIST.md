@@ -12,8 +12,8 @@
 - [x] Edge is safety authority; limit validation is before apply.
 - [x] Session-scoped replay ledger prevents duplicate/replay application.
 - [x] Heartbeat loss stops affected actuators.
-- [x] HUMAN SAFETY REVIEW — CLOSED (kritva-program gate record C015, Community commit b62cc2e, 2026-11-20). Independent human-owned gate, closed by the owner's review; software contract only.
-- [x] I3 safety review: CLOSED independently (kritva-program gate record C014).
+- [x] HUMAN SAFETY REVIEW — CLOSED (kritva-program gate record C015, Community commit b62cc2e, 2026-11-20). Human-owned gate, separate from software review, closed by the owner's review; reviewer independence not stated in the ledger; software contract only.
+- [x] I3 safety review: CLOSED (kritva-program gate record C014; owner's review; reviewer independence not stated in the ledger; software contract only).
 - [x] Unit/integration/regression/ASan/UBSan/mutation/fresh-clone evidence complete.
 
 Software review items closed by architect review through 79f4daf. The two safety items are closed by the owner's review (C015, C014); KOS-CI-001 is CLOSED (kritva-program gate record C011).

@@ -13,4 +13,4 @@ I3 defines the stable Device/Endpoint abstraction.
 I4 defines how Endpoints are connected across Nexus/Edge and transport boundaries.
 Do not pull I4 transport concerns into I3.
 
-I3 software closure does not close its independent human safety review gate; the owner's review closed it separately (kritva-program gate record C014).
+I3 software closure does not close its human safety review gate, which is separate from software acceptance; the owner's review closed it separately (kritva-program gate record C014; reviewer independence not stated in the ledger; software contract only).
