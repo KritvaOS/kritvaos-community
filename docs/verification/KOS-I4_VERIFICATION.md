@@ -6,7 +6,7 @@ Required matrices: malformed frame; bounds; version; identity collisions; reques
 
 Run from a fresh clone/container before milestone closure. Any I2/I3 regression blocks I4 closure.
 
-**HUMAN SAFETY REVIEW — CLOSED (independent human-owned gate):** I4-005 to I4-008 and every actuator write path. It was not completed by software verification; the owner's review closed it (kritva-program gate record C015, Community commit b62cc2e, 2026-11-20; software contract only). The I3 human safety review is closed independently (C014). A closure does not approve a physical actuator deployment: see `docs/architecture/hardware/DRIVER_SAFETY_CONTRACT.md`.
+**HUMAN SAFETY REVIEW — CLOSED (human-owned gate; owner's review; reviewer independence not stated in the ledger):** I4-005 to I4-008 and every actuator write path. It was not completed by software verification; the owner's review closed it (kritva-program gate record C015, Community commit b62cc2e, 2026-11-20; software contract only). The I3 human safety review is closed separately (C014; same qualification). A closure does not approve a physical actuator deployment: see `docs/architecture/hardware/DRIVER_SAFETY_CONTRACT.md`.
 
 ## Task evidence
 

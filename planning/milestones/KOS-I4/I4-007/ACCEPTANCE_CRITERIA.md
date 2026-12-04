@@ -10,6 +10,7 @@
 - [x] UBSan passes.
 - [x] Applicable mutation/fault-injection checks pass.
 - [ ] HUMAN SAFETY REVIEW — OPEN. This is an independent human-owned gate. It is not completed by software implementation or automated verification. It blocks formal KOS-I4 closure and physical actuator deployment, but does not block subsequent software tasks.
+  - Superseded by: milestone-level closure C015 (kritva-program gate record, Community commit b62cc2e, 2026-11-20; owner's review; reviewer independence not stated in the ledger; software contract only). The line above is the task-acceptance state, kept as history; C015 is not a per-task review.
 - [x] Review checklist/evidence is complete.
 - [x] One atomic commit: the commit whose subject is `KOS-I4 I4-007 implement runtime integration and diagnostics` (see `git log`; a SHA cannot be recorded inside its own commit).
 - [x] Core R1.0 source is unchanged.

@@ -10,6 +10,7 @@
 - [x] UBSan passes.
 - [x] Applicable mutation/fault-injection checks pass.
 - [ ] HUMAN SAFETY REVIEW — OPEN. This is an independent human-owned gate. It is not completed by software implementation or automated verification. It blocks formal KOS-I4 closure and physical actuator deployment, but does not block subsequent software tasks.
+  - Superseded by: milestone-level closure C015 (kritva-program gate record, Community commit b62cc2e, 2026-11-20; owner's review; reviewer independence not stated in the ledger; software contract only). The line above is the task-acceptance state, kept as history; C015 is not a per-task review.
 - [x] Review checklist/evidence is complete.
 - [x] One atomic commit: the commit whose subject is `KOS-I4 I4-005 implement remote device and remote endpoint` (see `git log`; a SHA cannot be recorded inside its own commit).
 - [x] Core R1.0 source is unchanged.
@@ -33,7 +34,7 @@ Architect constraints (I4-004 review) and where they are met:
 | TIMEOUT is local, never on the wire; a timed-out write is UNKNOWN; explicit retransmission with the same sequence gets the cached result without a second application | `test_a_timed_out_write_has_an_unknown_outcome_and_retransmission_is_explicit` and the session test: the Edge applied once, answered from its ledger once, the retransmission reuses the sequence, nothing is retransmitted automatically; refused for a request of another session or without a request |
 | initialize performs topology verification, set-based | `test_initialize_compares_the_topology_as_a_set` (another registration order: equivalent; a different topology: CONFIGURATION_ERROR, the session DISCONNECTED, the endpoint FAULT, then shutdown, initialize, start works) and `topology_test` (every element of the identity tuple matters, order does not) |
 | No RemoteDeviceManager; DeviceManager unchanged | the remote devices register in the existing `DeviceManager`: `test_remote_devices_run_inside_the_existing_device_manager` runs configure, initialize (one fresh session for the whole period), start, read, write, stop, shutdown and a second period; the hygiene test forbids `DeviceManager` and a `RemoteDeviceManager` in the Nexus sources |
-| Safety gate remains OPEN | the HUMAN SAFETY REVIEW item below stays unchecked |
+| Safety gate remains OPEN | the HUMAN SAFETY REVIEW item below stays unchecked (historical task-acceptance state; see the Superseded note under that item) |
 
 Property check (`nexus_edge_test`): 40 seeded campaigns of 60 writes each over a link that drops 20 %, duplicates 25 % and reorders 25 % of the frames in both directions, with explicit retransmissions after some timeouts. Invariants asserted: no value is ever applied twice, the Edge's I3 write counter equals the ledger's applications, there are never more applications than writes, and applied values appear in the order written (a stale command is never applied after a newer one). The campaign provably exercised the faults (over 100 timeouts, over 50 stale drops, resent answers).
 

@@ -8,8 +8,8 @@
 - [x] Stale/late/duplicate/malformed messages are rejected deterministically.
 - [x] No automatic recovery; explicit shutdown->initialize->start creates a fresh session.
 - [x] Full I2/I3 regression, ASan, UBSan and mutation/fault injection pass.
-- [x] HUMAN SAFETY REVIEW — CLOSED. This is an independent human-owned gate, closed by the owner's review and not by software implementation or automated verification. Recorded in the program ledger (kritva-program gate record C015, Community commit b62cc2e, 2026-11-20; earlier closure C010 at 8256ba3). It covers the software contract only and does not approve a physical actuator deployment.
-- [x] I3 human safety review: CLOSED independently (kritva-program gate record C014).
+- [x] HUMAN SAFETY REVIEW — CLOSED. This is a human-owned gate, separate from software implementation, closed by the owner's review and not by software implementation or automated verification. Recorded in the program ledger (kritva-program gate record C015, Community commit b62cc2e, 2026-11-20; earlier closure C010 at 8256ba3). It covers the software contract only, reviewer independence not stated in the ledger, and does not approve a physical actuator deployment.
+- [x] I3 human safety review: CLOSED (kritva-program gate record C014; owner's review; reviewer independence not stated in the ledger; software contract only).
 
 ## Closure record (software)
 

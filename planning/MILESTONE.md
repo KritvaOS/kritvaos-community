@@ -2,7 +2,7 @@
 
 Current milestone: **KOS-I4 — Nexus↔Edge Integration** (software implementation complete; human safety review CLOSED, kritva-program gate record C015).
 
-See `milestones/KOS-I4/` and `MILESTONE_STATUS.md`. The predecessor KOS-I3 (`milestones/KOS-I3/MILESTONE.md`) had its own, independent human safety review, now CLOSED (kritva-program gate record C014).
+See `milestones/KOS-I4/` and `MILESTONE_STATUS.md`. The predecessor KOS-I3 (`milestones/KOS-I3/MILESTONE.md`) had its own human safety review gate, separate from software acceptance, now CLOSED (kritva-program gate record C014; owner's review; reviewer independence not stated in the ledger; software contract only).
 
 ## V2 Program Milestone Alignment
 
