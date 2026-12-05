@@ -4,7 +4,7 @@
   "repo": "KritvaOS/kritvaos-community",
   "source": {
     "branch": "main",
-    "commit": "94cb0ac08b92bb69def00bc7f73f8f8cd5805760",
+    "commit": "ad8e0999d81d2d2d133bf825735545191b89885b",
     "tag": null
   },
   "tasks": [
@@ -555,5 +555,5 @@
       ]
     }
   ],
-  "updated_at": "2026-11-21T06:49:32Z"
+  "updated_at": "2026-12-05T16:35:14Z"
 }
