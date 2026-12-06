@@ -42,6 +42,4 @@ is rejected before anything runs. See `nexus_edge_demo.conf` and `nexus_edge_dem
 
 ## Safety
 
-The Edge is the actuator-safety authority; the Nexus supervision only keeps its own representation correct. **The human safety
-review of the KOS-I3 and KOS-I4 actuator paths is OPEN.** This demo is software evidence in simulation. It does not close that
-review and does not make anything fit for a physical actuator.
+The Edge is the actuator-safety authority; the Nexus supervision only keeps its own representation correct. The KOS-I3 and KOS-I4 human safety reviews are CLOSED for the software contract only (kritva-program gate records C014 and C015; see [planning/MILESTONE_STATUS.md](../../planning/MILESTONE_STATUS.md)). This demo is software evidence in simulation with mock hardware. It is not safety-certified, it makes no safety case, and it does not make anything fit for a physical actuator.
