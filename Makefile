@@ -364,6 +364,10 @@ test-integration: ## Integration tests (NOT_IMPLEMENTED: exits 3)
 test-regression: ## Regression tests (NOT_IMPLEMENTED: exits 3)
 	$(call not_implemented,test-regression)
 
+.PHONY: test-sense-motion
+test-sense-motion: ## Sense-to-Motion simulation harness (set KRITVA_SENSE_DIR and KRITVA_MOTION_DIR to the pinned checkouts)
+	python3 -m unittest discover -s tests/python/sense_motion -p 'test_*.py' -v
+
 .PHONY: test
 test: ## All tests (NOT_IMPLEMENTED: exits 3)
 	$(call not_implemented,test)

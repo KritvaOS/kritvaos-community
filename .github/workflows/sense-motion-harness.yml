@@ -1,0 +1,62 @@
+#==============================================================================
+# Copyright (c) 2026 Kritva Robotics Private Limited.
+# SPDX-License-Identifier: Apache-2.0
+#
+# File        : sense-motion-harness.yml
+# Description : Sense-to-Motion simulation harness at the pinned revisions
+#
+# Component   : Infrastructure
+# Module      : CI
+# Layer       : Development Infrastructure
+#
+# Requirements: CI-001
+# API         : GitHub Actions workflow
+#
+# Author      : KritvaOS
+# Created     : 06-12-2026
+#==============================================================================
+name: Sense-to-Motion harness
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  sense-motion:
+    name: Sense-to-Motion harness (simulation only)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      # The pins are D-201: Sense v0.2.0 and the Motion v0.1.0 preview tag (D-190). They are checked again by the
+      # harness itself (tests/python/sense_motion/pins.py), so a mismatch here fails the job.
+      - name: Check out kritva-sense at its pin
+        uses: actions/checkout@v5
+        with:
+          repository: KritvaOS/kritva-sense
+          ref: 543f5743d6ffd8fa1ed1ee5fdbf8295ae6a69a77
+          path: _pinned/sense
+          persist-credentials: false
+
+      - name: Check out kritva-motion at its pin
+        uses: actions/checkout@v5
+        with:
+          repository: KritvaOS/kritva-motion
+          ref: 4e072fd085d60cee6ef9361a64cbc716fa709db9
+          path: _pinned/motion
+          persist-credentials: false
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Run the harness
+        env:
+          KRITVA_SENSE_DIR: ${{ github.workspace }}/_pinned/sense
+          KRITVA_MOTION_DIR: ${{ github.workspace }}/_pinned/motion
+        run: make test-sense-motion
