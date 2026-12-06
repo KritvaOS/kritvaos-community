@@ -1,0 +1,52 @@
+<!--
+Copyright (c) 2026 Kritva Robotics Private Limited.
+SPDX-License-Identifier: Apache-2.0
+
+File        : README.md
+Description : How to run the Sense-to-Motion simulation harness
+
+Component   : Test
+Module      : Sense-to-Motion Harness
+Layer       : Test
+
+Requirements: N/A
+API         : N/A
+
+Author      : KritvaOS
+Created     : 06-12-2026
+-->
+
+# Sense-to-Motion simulation harness
+
+Software and simulation only. A pass here is not physical or safety validation (DEP-004).
+
+The harness feeds deterministic IMU samples from kritva-sense into a small velocity policy, sends the resulting
+command through the kritva-motion driver on its scripted S1 simulator, and replays the input journal on a fresh
+engine. Python standard library only; it is outside CMake and does not change the C++ build.
+
+## Pinned revisions (kritva-program D-201)
+
+| Repository | Pin | SHA |
+|---|---|---|
+| kritva-sense | v0.2.0 | `543f5743d6ffd8fa1ed1ee5fdbf8295ae6a69a77` |
+| kritva-motion | v0.1.0 preview tag (D-190) | `4e072fd085d60cee6ef9361a64cbc716fa709db9` |
+
+The submodule pointers of this repository are not used and are not changed. The harness runs against the
+checkouts named by `KRITVA_SENSE_DIR` and `KRITVA_MOTION_DIR` and fails if either is not at its pinned SHA.
+It also imports Motion test helpers, so a different Motion revision is not a supported way to run it.
+
+## Run it
+
+```bash
+git worktree add --detach /tmp/pin-sense  543f5743d6ffd8fa1ed1ee5fdbf8295ae6a69a77   # from a kritva-sense clone
+git worktree add --detach /tmp/pin-motion 4e072fd085d60cee6ef9361a64cbc716fa709db9   # from a kritva-motion clone
+KRITVA_SENSE_DIR=/tmp/pin-sense KRITVA_MOTION_DIR=/tmp/pin-motion make test-sense-motion
+```
+
+## Scenario
+
+Seed 7 `imu.base` gives a first sample with `gyro_z` -0.501137 rad/s. The policy issues `SET_VELOCITY` 0.1 rad/s
+when `|gyro_z| >= 0.5` (the boundary value acts). The command completes with `DURATION_ELAPSED` on the simulator,
+and replaying the journal reproduces the command record.
+
+Changing a pin needs a decision in kritva-program and an update to `pins.py`, the workflow and this file together.
