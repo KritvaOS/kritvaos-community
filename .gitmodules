@@ -13,3 +13,9 @@
 [submodule "kritva-sense"]
 	path = sense
 	url = https://github.com/KritvaOS/kritva-sense
+[submodule "sdk"]
+	path = sdk
+	url = https://github.com/KritvaOS/kritva-sdk
+[submodule "sim"]
+	path = sim
+	url = https://github.com/KritvaOS/kritva-sim

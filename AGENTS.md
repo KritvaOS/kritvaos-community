@@ -751,6 +751,8 @@ submodule layout. It MUST be kept synchronized with `.gitmodules`.
 | `mind` | Kritva Mind | `KritvaOS/kritva-mind` | Git submodule (registered, not integrated) |
 | `motion` | Kritva Motion | `KritvaOS/kritva-motion` | Git submodule (registered, not integrated) |
 | `skill` | Kritva Skill | `KritvaOS/kritva-skill` | Git submodule (registered, not integrated) |
+| `sdk` | Kritva SDK | `KritvaOS/kritva-sdk` | Git submodule (registered, not integrated) |
+| `sim` | Kritva Sim | `KritvaOS/kritva-sim` | Git submodule (registered, not integrated) |
 
 If no submodules are currently configured, this table MUST explicitly state:
 
