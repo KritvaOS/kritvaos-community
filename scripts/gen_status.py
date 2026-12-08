@@ -64,8 +64,9 @@ from pathlib import Path
 
 WORKSTREAM_ID = "COMMUNITY"
 REPO = "KritvaOS/kritvaos-community"
-MILESTONES = ["KOS-I2", "KOS-I3", "KOS-I4"]  # KOS-M0 is not reported: its task was descoped (program D-119, baseline v12)
-ROW = re.compile(r"^\|\s*(I\d-\d{3}|KOS-COMMUNITY-M0-\d{3})\s*\|(.*)\|\s*$")
+MILESTONES = ["KOS-I2", "KOS-I3", "KOS-I4", "V2-M1"]  # KOS-M0 is not reported: its task was descoped (program D-119, baseline v12)
+# V2-M1 lists only tasks that have an ACCEPTANCE_CRITERIA.md (baseline v19, D-220); 018-01 and 018-02 join when their criteria exist.
+ROW = re.compile(r"^\|\s*(I\d-\d{3}|KOS-COMMUNITY-M0-\d{3}|PROPOSED-NEW-COMMUNITY-\d{3}(?:-\d{2})?)\s*\|(.*)\|\s*$")
 SHA = re.compile(r"^[0-9a-f]{40}$")
 RUN_URL = re.compile(r"^https://github\.com/KritvaOS/kritvaos-community/actions/runs/(\d+)$")
 KINDS = {"OWN": "run on the task's own commit",
