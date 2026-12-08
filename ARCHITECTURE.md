@@ -251,8 +251,8 @@ The platform must support both software-only development and complete hardware-i
                                   ▼
  ┌──────────────┐          ┌─────────────┐             ┌──────────────────────┐
  │ Kritva Studio│─────────►│ Kritva SDK  │- - - - - - ►│ Kritva Control Plane │
- │  (planned)   │   uses   │  (planned)  │versioned API│ (planned; separate   │
- └──────────────┘          └──────┬──────┘             │ repository)          │
+ │  (planned)   │   uses   │  (planned)  │versioned API│ (private impl.;      │
+ └──────────────┘          └──────┬──────┘             │ public API proposed) │
                                   │                    └──────────────────────┘
                                   ▼
                            ┌─────────────┐
@@ -303,7 +303,7 @@ The platform must support both software-only development and complete hardware-i
 
 Kritva Sim and developer tooling operate across these layers.
 
-Planned components are marked "(planned)". Under decisions D-144, D-149 and D-166 in kritva-program, Kritva Studio is the separate repository `kritva-studio` (D-166 supersedes D-144 for Studio, so no `studio/` directory is planned here), the Kritva SDK is the separate repository `kritva-sdk` (D-149 supersedes D-144 for the SDK, so no `sdk/` directory is planned here), and the Kritva Control Plane is a planned separate repository (proposed name `kritva-control-plane`, not created). Kritva Sim placement is still open. The Control Plane is drawn beside the stack, with a dashed link to the SDK only; how its API responsibilities and its integration with the capability layers work is left to the architecture task and the Control Plane API contract. The arrows show intended interfaces, not integrations that exist. D-144 settles placement only: it does not move any planned task or authorize creating a repository.
+Planned components are marked "(planned)". Under decisions D-144, D-149 and D-166 in kritva-program, Kritva Studio is the separate repository `kritva-studio` (D-166 supersedes D-144 for Studio, so no `studio/` directory is planned here), the Kritva SDK is the separate repository `kritva-sdk` (D-149 supersedes D-144 for the SDK, so no `sdk/` directory is planned here), and the Kritva Control Plane implementation is private to the Enterprise/RaaS programme, with its public API contract in the separate repository `kritva-control-plane-api` as a 0.x proposal that is not approved (D-205, which resolves PD-020; the repository planned in D-144 is not created). Kritva Sim is the separate repository `kritva-sim` under the SIM workstream (D-206, D-208), registered here as the `sim` submodule and not integrated; no simulator backend is selected. The Control Plane is drawn beside the stack, with a dashed link to the SDK only; how its API responsibilities and its integration with the capability layers work is left to the architecture task and the Control Plane API contract. The arrows show intended interfaces, not integrations that exist. D-144 settles placement only: it does not move any planned task or authorize creating a repository.
 
 ---
 
@@ -2463,6 +2463,7 @@ And the platform principle is:
 
 - [`README.md`](README.md)
 - [`docs/architecture/REPOSITORY_ARCHITECTURE.md`](docs/architecture/REPOSITORY_ARCHITECTURE.md)
+- [`docs/architecture/CROSS_CAPABILITY_ARCHITECTURE.md`](docs/architecture/CROSS_CAPABILITY_ARCHITECTURE.md): the capability contracts as they stand, their maturity and dependency direction (draft)
 - [`docs/architecture/SOC_ARCHITECTURE.md`](docs/architecture/SOC_ARCHITECTURE.md)
 - [`docs/architecture/FPGA_ARCHITECTURE.md`](docs/architecture/FPGA_ARCHITECTURE.md)
 - [`docs/architecture/RENODE_ARCHITECTURE.md`](docs/architecture/RENODE_ARCHITECTURE.md)
