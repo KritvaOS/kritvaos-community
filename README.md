@@ -21,7 +21,7 @@ Created     : 19-10-2026
 |---|---|
 | Project | KritvaOS |
 | Repository | `KritvaOS/kritvaos-community` |
-| Repository Type | Platform integration (application runtime, hardware abstraction and remote layer; parent of the `core` submodule and of four registered submodules) |
+| Repository Type | Platform integration (application runtime, hardware abstraction and remote layer; parent of the `core` submodule and of six registered submodules: `sense`, `mind`, `motion`, `skill`, `sdk`, `sim`) |
 | Visibility Class | PUBLIC (owner decision D-063 in kritva-program; it is an exception to the D-039 recommendation of PRIVATE, and no release review is recorded) |
 | GitHub Setting | PUBLIC, the same as the class (D-063 in kritva-program keeps this repository public and takes it out of the return-to-private plan); OWNER-ATTESTED, UNVERIFIED: no independent check of the setting and no verification date is recorded here |
 | Lifecycle Status | ACTIVE (pre-alpha) |
@@ -143,7 +143,7 @@ If the clone was made without submodules, run `make submodules` (or `git submodu
 | Third-party libraries | upstream | see [toolchain/VERSIONS.yaml](toolchain/VERSIONS.yaml) | The toolchain definition | Not listed individually here |
 | kritva-program | upstream | governance and status | status schema 2.0 ([status/README.md](status/README.md)) | planning-only reporting; no program credit |
 | kritva-sense, kritva-mind, kritva-motion, kritva-skill, kritva-sdk, kritva-sim | peers | Git submodules (`sense`, `mind`, `motion`, `skill`, `sdk`, `sim`) only | none | Registered in `.gitmodules` with a recorded pointer; no source, build or runtime link exists here, and none of them has a top-level `CMakeLists.txt`; the conditional `add_subdirectory` hooks in [CMakeLists.txt](CMakeLists.txt) would build one only if it gained one |
-| kritva-control-plane (proposed name) | peer (planned) | none attached | none | PLANNED separate repository (D-144 in kritva-program): not created and not in the program pipeline; the SDK (the separate repository `kritva-sdk`, D-149) is intended to consume its versioned API once one is approved. No source or runtime link exists here |
+| Control Plane | peer | none attached | none | The implementation is private to the Enterprise/RaaS programme and the repository planned in D-144 is not created; the public API contract is the separate repository `kritva-control-plane-api`, a 0.x proposal that is not approved (D-205 in kritva-program). The SDK (`kritva-sdk`, D-149) is intended to consume that API once it is approved. No source or runtime link exists here |
 | kritva-actuator family and other Kritva repositories | peers or downstream | none attached | none | PLANNED or PROPOSED in the program's repository plan; no source or runtime link exists here |
 
 Five kinds of relationship are kept apart: program ordering, Git submodule, source or build dependency, runtime integration, and governance or status reporting. A PROPOSED or PLANNED dependency is not an integration that exists.
@@ -164,7 +164,7 @@ V2 program milestones. The repository milestones the program records for Communi
 | ID | Program milestone | Status recorded here | Outcome (proposed) |
 |---|---|---|---|
 | V2-M0-COMMUNITY-001 | V2-M0 FOUNDATION | DESCOPED (D-119); no credit | Security reporting path working (SECURITY.md contact tested). |
-| V2-M1-COMMUNITY-001 | V2-M1 STUDIO | PROPOSED; no tasks yet | Public architecture description matches the approved capability contracts. |
+| V2-M1-COMMUNITY-001 | V2-M1 STUDIO | PROPOSED; no tasks mapped by the program (three planning rows listed, see [planning/MILESTONE.md](planning/MILESTONE.md)) | Public architecture description matches the approved capability contracts. |
 | V2-M3-COMMUNITY-001 | V2-M3 CONTROL PLANE | PROPOSED; no tasks yet | Public integration guide matches the control-plane contract. |
 | V2-M7-COMMUNITY-001 | V2-M7 LIVE & RESULTS | PROPOSED; no tasks yet | Public documentation reflects the live and results interfaces. |
 | V2-M8-COMMUNITY-001 | V2-M8 PRODUCTION | PROPOSED; no tasks yet | Release, security disposition and licence review complete. |
