@@ -1546,6 +1546,8 @@ The exact implementation may later become an independent repository if warranted
 
 Simulation is a cross-layer concern.
 
+> **Current state (2026-12-08):** the split below has happened. Simulation is the separate repository `kritva-sim` under the SIM workstream (kritva-program D-206, D-208), registered here as the `sim` submodule and not integrated. No in-tree `sim/` source exists. The text below is kept as the original guidance.
+
 Initially:
 
 ```text

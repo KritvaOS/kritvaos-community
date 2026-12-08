@@ -1,7 +1,7 @@
 # Kritva Cross-Capability Architecture
 
-**Status:** DRAFT for task `PROPOSED-NEW-COMMUNITY-002` (IN_PROGRESS; criteria PROPOSED). Not approved, not reviewed, not a contract. It describes contracts owned by other repositories and changes none of them.
-**Snapshot:** 2026-12-08. Every state below is as recorded at the commits in [section 10](#10-source-snapshot). States change; the owning repository and kritva-program are the record, and this document loses to them on any disagreement.
+**Status:** DRAFT revision 2 for task `PROPOSED-NEW-COMMUNITY-002` (IN_PROGRESS; criteria approved by kritva-program [D-217]). Revision 2 applies the findings of the [AC-001 to AC-007 review](../../planning/milestones/V2-M1/PROPOSED-NEW-COMMUNITY-002/REVIEW.md). Not accepted, not a contract. It describes contracts owned by other repositories and changes none of them.
+**Snapshot:** 2026-12-08, re-verified for revision 2. Every state below is as recorded at the commits in [section 10](#10-source-snapshot). States change; the owning repository and kritva-program are the record, and this document loses to them on any disagreement.
 
 ## 1. Purpose
 
@@ -36,38 +36,38 @@ A submodule pointer is not a contract pin. On Community `main` the registered po
 
 ## 3. Components and placement
 
-| Component | Repository | Relation to Community | Placement record |
-|---|---|---|---|
-| Core | `KritvaOS/kritva-core` | Submodule `core`, **integrated**: Community builds against it (pointer `e437d81`). Community planning treats Core R1.0 (tag `kritva-core-r1.0` → `4acce3b`) as the released baseline. | pre-V2 |
-| Sense | `KritvaOS/kritva-sense` | Registered submodule `sense`; not integrated. | kritva-program `repo-pipeline.json` |
-| Mind | `KritvaOS/kritva-mind` | Registered submodule `mind`; not integrated. | kritva-program `repo-pipeline.json` |
-| Motion | `KritvaOS/kritva-motion` | Registered submodule `motion`; not integrated. | kritva-program `repo-pipeline.json` |
-| Skill | `KritvaOS/kritva-skill` | Registered submodule `skill`; not integrated. | kritva-program `repo-pipeline.json` |
-| SDK | `KritvaOS/kritva-sdk` | Registered submodule `sdk` (PR #51); not integrated. | D-149 |
-| Sim | `KritvaOS/kritva-sim` | Registered submodule `sim` (PR #51); not integrated. No simulator backend is selected. | D-206, D-208 |
-| Studio | `KritvaOS/kritva-studio` | Separate repository; not a submodule and not an in-tree component. | D-166 |
-| Control Plane | Implementation: private, Enterprise/RaaS programme. Public API contract: `KritvaOS/kritva-control-plane-api`. | None. | D-205 (with D-148, D-156, D-162) |
+| Component | Responsibility | Repository | Implementation (as its own README states) | Relation to Community | Placement record |
+|---|---|---|---|---|---|
+| Core | Platform foundation: identity, lifecycle, status, health, errors, results, events, configuration, time. No robotics algorithms and no authentication or authorization boundary. | [kritva-core](https://github.com/KritvaOS/kritva-core) | IMPLEMENTED: library 1.0.0 (C++) | Submodule `core`, **integrated**: Community builds against it (pointer `e437d810add62ae68fe0cf7e1633867d2b1957ab`). Community planning treats Core R1.0 (tag `kritva-core-r1.0` → `4acce3b60833abfe33168c4766405ab86ea73edc`) as the released baseline. | pre-V2 |
+| Sense | Sensor data: samples, validity and freshness, frames, telemetry streams. | [kritva-sense](https://github.com/KritvaOS/kritva-sense) | IMPLEMENTED and ACCEPTED for a software scope with synthetic data (KOS-SENSE-001 to 010) | Registered submodule `sense`; not integrated. | [repo-pipeline.json] |
+| Mind | Reasoning that turns observations and context into proposals. Never authorizes or commands. | [kritva-mind](https://github.com/KritvaOS/kritva-mind) | Governance baseline; contract validator IN PROGRESS (KOS-MIND-002); no reasoning provider | Registered submodule `mind`; not integrated. | [repo-pipeline.json] |
+| Motion | Joint-level command admission, lifecycle, termination and faults, behind an execution backend interface. | [kritva-motion](https://github.com/KritvaOS/kritva-motion) | Software-only reference validator and lifecycle engine (KOS-MOTION-002, 003); no device I/O | Registered submodule `motion`; not integrated. | [repo-pipeline.json] |
+| Skill | Validates proposals and orchestrates capabilities through their declared interfaces. | [kritva-skill](https://github.com/KritvaOS/kritva-skill) | Governance baseline and a draft specification package; no runtime | Registered submodule `skill`; not integrated. | [repo-pipeline.json] |
+| SDK | Developer-facing Python client library over approved contracts. | [kritva-sdk](https://github.com/KritvaOS/kritva-sdk) | Package foundation implemented (KOS-SDK-002, 003) | Registered submodule `sdk` (PR #51); not integrated. | [D-149] |
+| Sim | Simulation artifact interface and portable scenario and replay records. | [kritva-sim](https://github.com/KritvaOS/kritva-sim) | Contracts only; no simulator, validator or backend | Registered submodule `sim` (PR #51); not integrated. | [D-206], [D-208] |
+| Studio | Developer workflow tool for projects and workspaces, through the SDK. | [kritva-studio](https://github.com/KritvaOS/kritva-studio) | Planning; no implementation | Separate repository; not a submodule and not an in-tree component. | [D-166] |
+| Control Plane | Job and run lifecycle, authorization and the service API that the SDK calls (V2-M3 scope). | Implementation: private, Enterprise/RaaS programme. Public API contract: [kritva-control-plane-api](https://github.com/KritvaOS/kritva-control-plane-api). | API repository in planning; implementation not public | None. | [D-205] (with D-148, D-156, D-162) |
 
-The Sense-to-Motion simulation harness in this repository (Community PR #49) uses Sense `v0.2.0` and Motion `v0.1.0` at pinned revisions. It is a V2-M5 software and simulation item (D-201, DEP-009), not integration of either capability and not V2-M1 work.
+The Sense-to-Motion simulation harness in this repository (Community PR #49) uses Sense `v0.2.0` and Motion `v0.1.0` at pinned revisions. It is a V2-M5 software and simulation item ([D-201], DEP-009), not integration of either capability and not V2-M1 work.
 
 ## 4. Capability contracts
 
-| Capability | Task-001 | Contract artifact | Version | Tag object → commit | Maturity | Records |
+| Capability | Task-001 | Contract artifact | Version | Tag object → peeled commit | Maturity | Records |
 |---|---|---|---|---|---|---|
-| Core | KF-CORE-M0-001 (ACCEPTED, M0) | `docs/development/ENGINEERING_CONTRACT.md` + `.pin.json` | text pin `71a82e9` | `656729d` → `8ac173f` | DRAFT, PREVIEW-TAGGED; central approval pending | D-212, D-213 |
-| Sense | KOS-SENSE-001 (ACCEPTED) | `contract/SENSE_CONTRACT.md`; stream and frame-graph contracts | 0.1.0 (each) | `v0.1.0` `d8c6a41` → `07c48d5`; `v0.2.0` `5fcadf1` → `543f574` | APPROVED (sample, stream D-088, frame graph D-085) | D-081 |
-| Mind | KOS-MIND-001 (ACCEPTED, seven criteria WAIVED) | `contract/` (request, context, result, common schemas; `SEMANTICS.md`) | 0.1.0-draft | `05e2026` → `8cc3329` | DRAFT, PREVIEW-TAGGED | D-182 |
-| Motion | KOS-MOTION-001 (ACCEPTED) | `contract/MOTION_CONTRACT.md` revision 6 and schemas | v0.1.0-draft | `1be4e65` → `4e072fd` | DRAFT, PREVIEW-TAGGED; section 16 PROVISIONAL | D-190 |
-| Skill | KOS-SKILL-001 (IN_PROGRESS; criteria approved D-209) | `contract/SKILL_CONTRACT.md`, manifest and execution-report schemas | 0.1.0-draft | `3d84269` → `1608385` | DRAFT, PREVIEW-TAGGED; sections 3.1, 5.1, 5.2, 6.1, 7.2 PROVISIONAL | D-195, D-211 |
+| Core | KF-CORE-M0-001 (owner-accepted, M0; central approval pending) | [`docs/development/ENGINEERING_CONTRACT.md`](https://github.com/KritvaOS/kritva-core/blob/v0.1.0/docs/development/ENGINEERING_CONTRACT.md) + `.pin.json` | text pin `71a82e9b6e2ec3c6155270391adaa30e7751c1b9` | `v0.1.0` `656729d7fc8d91d6a2e98efac2ba4c1dcc497de9` → `8ac173f8a331ed15e3180126d199482040b70964` | DRAFT, PREVIEW-TAGGED | [D-212], [D-213] |
+| Sense | KOS-SENSE-001 (ACCEPTED) | [`contract/SENSE_CONTRACT.md`](https://github.com/KritvaOS/kritva-sense/blob/v0.2.0/contract/SENSE_CONTRACT.md); stream and frame-graph contracts | 0.1.0 (each) | `v0.1.0` `d8c6a4142863c3564798bb244b1b9f8c227a7ef1` → `07c48d5398bea19e58f7bd4c7a5af55041b28df5`; `v0.2.0` `5fcadf19eec77699a51d188cd83e25c318d2ac7e` → `543f5743d6ffd8fa1ed1ee5fdbf8295ae6a69a77` | APPROVED (sample [D-081]; frame graph D-085; stream D-088) | [D-081] |
+| Mind | KOS-MIND-001 (ACCEPTED; seven criteria WAIVED) | [`contract/`](https://github.com/KritvaOS/kritva-mind/tree/v0.1.0/contract) (request, context, result, common schemas; `SEMANTICS.md`) | 0.1.0-draft | `v0.1.0` `05e2026bd1458f1e9beaddcc6ec571865044c3ca` → `8cc33291919ce5599d60351d0cf181ea19cdf0ff` | DRAFT, PREVIEW-TAGGED | [D-182] |
+| Motion | KOS-MOTION-001 (ACCEPTED) | [`contract/MOTION_CONTRACT.md`](https://github.com/KritvaOS/kritva-motion/blob/v0.1.0/contract/MOTION_CONTRACT.md) revision 6 and schemas | v0.1.0-draft | `v0.1.0` `1be4e651061ac8e701c26b3ba8d188a10b1bff18` → `4e072fd085d60cee6ef9361a64cbc716fa709db9` | DRAFT, PREVIEW-TAGGED; section 16 PROVISIONAL | [D-190] |
+| Skill | KOS-SKILL-001 (IN_PROGRESS; criteria approved [D-209]) | [`contract/SKILL_CONTRACT.md`](https://github.com/KritvaOS/kritva-skill/blob/v0.1.0/contract/SKILL_CONTRACT.md), manifest and execution-report schemas | 0.1.0-draft | `v0.1.0` `3d84269ca17bb479c6fb6443a804900ee9db63cd` → `1608385158ae478b43ed080280bffb5f4ff7e97a` | DRAFT, PREVIEW-TAGGED; sections 3.1, 5.1, 5.2, 6.1, 7.2 PROVISIONAL | [D-195], [D-211] |
 
 Platform and tool contracts that the capabilities meet:
 
 | Component | Contract | Maturity | Records |
 |---|---|---|---|
-| SDK | Python client library; consumes upstream contracts through its [contract dependency register](https://github.com/KritvaOS/kritva-sdk/blob/main/planning/dependencies/CONTRACT_DEPENDENCY_REGISTER.md), which pins only APPROVED contracts. KOS-SDK-001 (architecture and API design) is accepted. | No tag | D-149 |
-| Sim | `contract/SCENARIO_RECORD_CONTRACT.md` (KOS-SIM-002, accepted as a draft 1.0.x documentation and schema contract); `contract/ARTIFACT_INTERFACE_CONTRACT.md` (KOS-SIM-003, approved to start) | DRAFT; not exercised by any executable check | D-214, D-215, D-216 |
-| Studio | No contract; KOS-STUDIO-001 architecture and plan approved | APPROVED_PLAN | D-171 |
-| Control Plane | Public API 0.x proposal | PROPOSED; approval explicitly not given | D-205, D-163 |
+| SDK | Python client library ([D-149]); consumes upstream contracts through its [contract dependency register](https://github.com/KritvaOS/kritva-sdk/blob/main/planning/dependencies/CONTRACT_DEPENDENCY_REGISTER.md), which pins only APPROVED contracts. KOS-SDK-001 (architecture and API design) is accepted. | No tag | KOS-SDK-001 accepted (approval A781) |
+| Sim | `contract/SCENARIO_RECORD_CONTRACT.md` (KOS-SIM-002, accepted as a draft 1.0.x documentation and schema contract); `contract/ARTIFACT_INTERFACE_CONTRACT.md` (KOS-SIM-003, approved to start) | DRAFT; not exercised by any executable check | [D-214], [D-215], [D-216] |
+| Studio | No contract; KOS-STUDIO-001 architecture and plan approved | APPROVED_PLAN | [D-171] |
+| Control Plane | Public API 0.x proposal | PROPOSED; approval explicitly not given | [D-205], D-163 |
 
 ## 5. Dependency direction
 
@@ -92,13 +92,13 @@ Arrows point from consumer to provider and show contract dependencies only. None
 | Consumer → provider | What crosses | State | Record |
 |---|---|---|---|
 | Mind → Sense | Sense samples as observations, through the versioned Sense contract only | Pinned: Sense 0.1.0 at `v0.2.0` / `543f574` in Mind's criteria | Mind `ACCEPTANCE_CRITERIA.md`, AC-005 |
-| Skill → Mind | A Mind result with proposed skills. Skill treats it as an untrusted proposal and decides itself. | Mapping PROVISIONAL; joint review requested (kritva-mind#48); no finding recorded at this snapshot | Skill contract section 4, ADR-005 |
-| Skill → Motion | One Motion command at a time, tracked to its terminal outcome | PROVISIONAL (Skill 7.2, Motion 16); joint review requested (kritva-motion#76); no finding recorded at this snapshot | Skill ADR-007 |
+| Skill → Mind | A Mind result with proposed skills. Skill treats it as an untrusted proposal and decides itself. | Mapping PROVISIONAL. Mind's review of Skill's design: AGREED, 2026-11-04 ([KOS-MIND-001-SKILL-REVIEW.md](https://github.com/KritvaOS/kritva-mind/blob/f7160641b1096f4eb529b4f850ff2ad2bd1c132e/planning/reviews/KOS-MIND-001-SKILL-REVIEW.md)). Contract-level findings posted 2026-12-08 on [kritva-mind#48](https://github.com/KritvaOS/kritva-mind/issues/48): compatible with changes, not yet applied | Skill contract section 4, ADR-005 |
+| Skill → Motion | One Motion command at a time, tracked to its terminal outcome | PROVISIONAL (Skill 7.2, Motion 16). Joint review requested on [kritva-motion#76](https://github.com/KritvaOS/kritva-motion/issues/76); findings drafted, not recorded on the issue at this snapshot | Skill ADR-007 |
 | Skill, Motion → Core | Identity assertion, principal, role and permission | UNDEFINED: Core has no authentication or authorization boundary | Motion open item 1; Skill ADR-001 |
 | SDK → Sense | Sample, stream and frame-graph models | Pinned to APPROVED Sense contracts | SDK dependency register |
 | SDK → Mind, Motion, Skill | Adapters | Not pinned: drafts are never pinned as approved | SDK dependency register |
-| Studio → SDK | All platform access, including the Control Plane | Planned (OD-04, OD-08); no released SDK yet | D-171, D-173 |
-| Sim → Motion | Motion journal semantics in the scenario record | Checked against the inventoried journal; draft | D-215 |
+| Studio → SDK | All platform access, including the Control Plane | Planned (OD-04, OD-08); no released SDK yet | [D-171], [D-173] |
+| Sim → Motion | Motion journal semantics in the scenario record | Checked against the inventoried journal; draft | [D-215] |
 
 Direction rules that every contract states and this architecture keeps:
 
@@ -130,14 +130,14 @@ These rules are stated in more than one contract. Where two contracts differ, bo
 |---|---|---|---|
 | Core identity, role and permission interface | Core | UNDEFINED; no task or date | Motion open item 1; Skill ADR-001 |
 | Skill release approval registry | Skill | UNDEFINED | Skill ADR-002 |
-| Capability vocabulary for manifests | Skill | UNDEFINED | Skill ADR-003 |
-| Trusted state source and freshness for preconditions | Skill | UNDEFINED | Skill ADR-004 |
-| Mind–Skill field mapping, `context_ref` shape, digest canonicalization | Mind and Skill | PROVISIONAL; review requested, no finding recorded | kritva-mind#48 |
+| Capability vocabulary for manifests | Skill | UNDEFINED | Skill ADR-003; [dependency register](https://github.com/KritvaOS/kritva-skill/blob/18c7f15749eb31ae4face0b02ad61e40cc7617c2/docs/architecture/DEPENDENCY_REGISTER.md) |
+| Precondition vocabulary, trusted state source and freshness | Skill | ARCHITECTURE DECIDED / CONTRACT NOT DEFINED | Skill ADR-004; dependency register |
+| Mind–Skill field mapping, `context_ref` shape, digest canonicalization | Mind and Skill | PROVISIONAL; findings recorded (compatible with changes), Skill revision pending | [kritva-mind#48](https://github.com/KritvaOS/kritva-mind/issues/48) |
 | Proposal ordering: Mind says consumers order by priority; Skill does not adopt it as a scheduling rule | Mind and Skill | OPEN; targeted at V2-M5 | Mind `SEMANTICS.md` 4; Skill 4.1 |
-| Motion command, query and cancel mapping; idempotency scope | Motion and Skill | PROVISIONAL; review requested, no finding recorded | kritva-motion#76 |
-| Control Plane API approval | Control Plane API owners | Not approved; D-163 gaps A to F open | D-205 |
-| Simulator backend | Sim | Not selected | D-208, D-216 |
-| Physical, hardware-in-loop and safety validation | Program | Out of scope; V2-M6 HOLD | DEP-004, PD-002 |
+| Motion command, query and cancel mapping; idempotency scope | Motion and Skill | PROVISIONAL; findings not yet recorded on the issue | [kritva-motion#76](https://github.com/KritvaOS/kritva-motion/issues/76) |
+| Control Plane API approval | Control Plane API owners | Not approved; D-163 gaps A to F open | [D-205] |
+| Simulator backend | Sim | Not selected | [D-208], [D-216] |
+| Physical, hardware-in-loop and safety validation | Program | Out of scope; V2-M6 HOLD | DEP-004 ([dependency map](https://github.com/KritvaOS/kritva-program/blob/9cefb6474f99d349bfc0a1ac48f93fcde5de5aaa/v2/DEPENDENCY_MAP.md)), PD-002 ([pending decisions](https://github.com/KritvaOS/kritva-program/blob/9cefb6474f99d349bfc0a1ac48f93fcde5de5aaa/v2/planning/PENDING_DECISIONS.md)) |
 
 ## 8. What this document does not claim
 
@@ -154,18 +154,46 @@ These rules are stated in more than one contract. Where two contracts differ, bo
 
 ## 10. Source snapshot
 
+Heads re-read for revision 2 on 2026-12-08; none had moved since revision 1.
+
 | Repository | Commit read |
 |---|---|
-| kritvaos-community | `b07b0d7ce1320611c2073425783bed6009ce06c2` |
-| kritva-program | `8593879` (decisions through D-216) |
-| kritva-core | tag `v0.1.0` → `8ac173f8a331ed15e3180126d199482040b70964` |
-| kritva-sense | `44ab5e1` |
+| kritvaos-community | `b4a5b09` (main after PR #54) |
+| kritva-program | `9cefb6474f99d349bfc0a1ac48f93fcde5de5aaa` (decisions through D-217) |
+| kritva-core | `42253f9d9a81dd0823d383895d3c3f34d9a236bd`; tag `v0.1.0` → `8ac173f8a331ed15e3180126d199482040b70964` |
+| kritva-sense | `44ab5e12d6f082fcc8858f4c7959fe8129f19a31` |
 | kritva-mind | `f7160641b1096f4eb529b4f850ff2ad2bd1c132e` |
 | kritva-motion | `5fd4d15c38e2b926325b7f972415c7eb851c5001` |
 | kritva-skill | `18c7f15749eb31ae4face0b02ad61e40cc7617c2` |
 | kritva-sdk | `3c85112a37138fc1f6b639977b1d50938d6702bd` |
-| kritva-sim | `764bbb0` |
-| kritva-studio | `main`, 2026-12-08 |
-| kritva-control-plane-api | `24a417a` |
+| kritva-sim | `764bbb02163145e3d69c2a2982ce09c7378f6c36` |
+| kritva-studio | `c9f97349c029805c0663299cc204593c98c83348` |
+| kritva-control-plane-api | `24a417a5d7528ab689bc417f4855721c63fb5837` |
 
-Tag objects and peeled commits were read with `git ls-remote --tags` on 2026-12-08.
+Tag objects and peeled commits were read with `git ls-remote --tags` on 2026-12-08. Contract links in section 4 point at the tags; decision links point at the program ledger at the commit above.
+
+## 11. Record links
+
+Decision rows are in the program ledger [v2/DECISIONS.md](https://github.com/KritvaOS/kritva-program/blob/9cefb6474f99d349bfc0a1ac48f93fcde5de5aaa/v2/DECISIONS.md) at the snapshot commit; a row is found by its ID.
+
+[D-081]: https://github.com/KritvaOS/kritva-program/blob/9cefb6474f99d349bfc0a1ac48f93fcde5de5aaa/v2/DECISIONS.md
+[D-149]: https://github.com/KritvaOS/kritva-program/blob/9cefb6474f99d349bfc0a1ac48f93fcde5de5aaa/v2/DECISIONS.md
+[D-166]: https://github.com/KritvaOS/kritva-program/blob/9cefb6474f99d349bfc0a1ac48f93fcde5de5aaa/v2/DECISIONS.md
+[D-171]: https://github.com/KritvaOS/kritva-program/blob/9cefb6474f99d349bfc0a1ac48f93fcde5de5aaa/v2/DECISIONS.md
+[D-173]: https://github.com/KritvaOS/kritva-program/blob/9cefb6474f99d349bfc0a1ac48f93fcde5de5aaa/v2/DECISIONS.md
+[D-182]: https://github.com/KritvaOS/kritva-program/blob/9cefb6474f99d349bfc0a1ac48f93fcde5de5aaa/v2/DECISIONS.md
+[D-190]: https://github.com/KritvaOS/kritva-program/blob/9cefb6474f99d349bfc0a1ac48f93fcde5de5aaa/v2/DECISIONS.md
+[D-195]: https://github.com/KritvaOS/kritva-program/blob/9cefb6474f99d349bfc0a1ac48f93fcde5de5aaa/v2/DECISIONS.md
+[D-201]: https://github.com/KritvaOS/kritva-program/blob/9cefb6474f99d349bfc0a1ac48f93fcde5de5aaa/v2/DECISIONS.md
+[D-205]: https://github.com/KritvaOS/kritva-program/blob/9cefb6474f99d349bfc0a1ac48f93fcde5de5aaa/v2/DECISIONS.md
+[D-206]: https://github.com/KritvaOS/kritva-program/blob/9cefb6474f99d349bfc0a1ac48f93fcde5de5aaa/v2/DECISIONS.md
+[D-208]: https://github.com/KritvaOS/kritva-program/blob/9cefb6474f99d349bfc0a1ac48f93fcde5de5aaa/v2/DECISIONS.md
+[D-209]: https://github.com/KritvaOS/kritva-program/blob/9cefb6474f99d349bfc0a1ac48f93fcde5de5aaa/v2/DECISIONS.md
+[D-211]: https://github.com/KritvaOS/kritva-program/blob/9cefb6474f99d349bfc0a1ac48f93fcde5de5aaa/v2/DECISIONS.md
+[D-212]: https://github.com/KritvaOS/kritva-program/blob/9cefb6474f99d349bfc0a1ac48f93fcde5de5aaa/v2/DECISIONS.md
+[D-213]: https://github.com/KritvaOS/kritva-program/blob/9cefb6474f99d349bfc0a1ac48f93fcde5de5aaa/v2/DECISIONS.md
+[D-214]: https://github.com/KritvaOS/kritva-program/blob/9cefb6474f99d349bfc0a1ac48f93fcde5de5aaa/v2/DECISIONS.md
+[D-215]: https://github.com/KritvaOS/kritva-program/blob/9cefb6474f99d349bfc0a1ac48f93fcde5de5aaa/v2/DECISIONS.md
+[D-216]: https://github.com/KritvaOS/kritva-program/blob/9cefb6474f99d349bfc0a1ac48f93fcde5de5aaa/v2/DECISIONS.md
+[D-217]: https://github.com/KritvaOS/kritva-program/blob/9cefb6474f99d349bfc0a1ac48f93fcde5de5aaa/v2/DECISIONS.md
+[repo-pipeline.json]: https://github.com/KritvaOS/kritva-program/blob/9cefb6474f99d349bfc0a1ac48f93fcde5de5aaa/v2/planning/repo-pipeline.json
