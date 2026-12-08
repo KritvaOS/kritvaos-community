@@ -25,7 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gen_status  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-EXPECTED = {"KOS-I2": 6, "KOS-I3": 7, "KOS-I4": 8}
+EXPECTED = {"KOS-I2": 6, "KOS-I3": 7, "KOS-I4": 8, "V2-M1": 1}
 
 
 def parse_text(text):
@@ -40,7 +40,7 @@ class RealFiles(unittest.TestCase):
         for ms, n in EXPECTED.items():
             rows = gen_status.parse_tasks(ROOT / "planning" / "milestones" / ms / "TASKS.md")
             self.assertEqual(len(rows), n, ms)
-            prefix = "I" + ms[-1] + "-"
+            prefix = "PROPOSED-NEW-COMMUNITY-" if ms.startswith("V2-") else "I" + ms[-1] + "-"
             self.assertTrue(all(t.startswith(prefix) for t in rows), ms)
 
     def test_i4_uses_status_table_not_safety_column(self):
@@ -49,11 +49,11 @@ class RealFiles(unittest.TestCase):
             self.assertTrue(text.lower().startswith("done"), (tid, text))
             self.assertNotIn("Safety-relevant", text)
 
-    def test_build_emits_21_unique_tasks_and_no_acceptance_fields(self):
+    def test_build_emits_22_unique_tasks_and_no_acceptance_fields(self):
         doc, _ = gen_status.build(ROOT, "2026-10-11T00:00:00Z")
         ids = [t["task_id"] for t in doc["tasks"]]
-        self.assertEqual(len(ids), 21)
-        self.assertEqual(len(set(ids)), 21)
+        self.assertEqual(len(ids), 22)
+        self.assertEqual(len(set(ids)), 22)
         for t in doc["tasks"]:
             self.assertEqual(set(t), {"task_id", "execution", "git_sync", "readiness", "evidence"})
 
