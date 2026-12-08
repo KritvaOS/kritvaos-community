@@ -164,7 +164,7 @@ V2 program milestones. The repository milestones the program records for Communi
 | ID | Program milestone | Status recorded here | Outcome (proposed) |
 |---|---|---|---|
 | V2-M0-COMMUNITY-001 | V2-M0 FOUNDATION | DESCOPED (D-119); no credit | Security reporting path working (SECURITY.md contact tested). |
-| V2-M1-COMMUNITY-001 | V2-M1 STUDIO | PROPOSED; no tasks mapped by the program (three planning rows listed, see [planning/MILESTONE.md](planning/MILESTONE.md)) | Public architecture description matches the approved capability contracts. |
+| V2-M1-COMMUNITY-001 | V2-M1 STUDIO | PROPOSED; three planning rows mapped by kritva-program D-217, Community-002 in progress (see [planning/MILESTONE.md](planning/MILESTONE.md)) | Public architecture description matches the approved capability contracts. |
 | V2-M3-COMMUNITY-001 | V2-M3 CONTROL PLANE | PROPOSED; no tasks yet | Public integration guide matches the control-plane contract. |
 | V2-M7-COMMUNITY-001 | V2-M7 LIVE & RESULTS | PROPOSED; no tasks yet | Public documentation reflects the live and results interfaces. |
 | V2-M8-COMMUNITY-001 | V2-M8 PRODUCTION | PROPOSED; no tasks yet | Release, security disposition and licence review complete. |
