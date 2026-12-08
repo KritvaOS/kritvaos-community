@@ -33,10 +33,11 @@ The deliverable is [docs/architecture/CROSS_CAPABILITY_ARCHITECTURE.md](../../..
 
 - 2026-12-08: task record, proposed criteria and the first draft of the architecture document; Control Plane, Sim and submodule wording corrected in `ARCHITECTURE.md` and `README.md` (PR #53).
 - 2026-12-08: mapping, execution authorization and criteria approval recorded in kritva-program D-217 (PR #272).
+- 2026-12-08: review against AC-001 to AC-008 ([REVIEW.md](REVIEW.md)): eight findings on revision 1, all fixed in revision 2 of the document and in README and REPOSITORY_ARCHITECTURE; draft acceptance record in [ACCEPTANCE_RECORD_DRAFT.md](ACCEPTANCE_RECORD_DRAFT.md).
 
 ## Open before acceptance
 
 1. ~~Owner decision on execution, criteria and mapping (audit finding CM1-02)~~: done, kritva-program D-217. This also meets AC-008.
 2. Owner clarification of the milestone outcome "approved capability contracts", given that Mind, Motion, Skill and Core are preview-tagged drafts (audit finding CM1-03).
-3. Owner review of the document under interim D-047 (not independent).
+3. Owner review of revision 2 under interim D-047 (not independent), then the program acceptance record.
 4. A baseline amendment before any credit; this repository creates none.
