@@ -20,7 +20,7 @@ Authority (kritva-program D-011, D-093 to D-096):
 | Repository milestone | Program milestone | Outcome (as recorded by the program) | Status | Tasks |
 |---|---|---|---|---|
 | `V2-M0-COMMUNITY-001` | V2-M0 | Security reporting path working (SECURITY.md contact tested). | DESCOPED (D-119) | `KOS-COMMUNITY-M0-001` (baselined in program v11, D-117; removed from baseline v12 by D-119; see `milestones/KOS-M0/TASKS.md`) |
-| `V2-M1-COMMUNITY-001` | V2-M1 | Public architecture description matches the approved capability contracts. | PROPOSED | None mapped by the program. The program status lists three Community M1 planning rows (`PROPOSED-NEW-COMMUNITY-002`, `-018-01`, `-018-02`; planning only, no credit). `PROPOSED-NEW-COMMUNITY-002` was started on the owner's chat instruction of 2026-12-08: see `milestones/V2-M1/PROPOSED-NEW-COMMUNITY-002/` |
+| `V2-M1-COMMUNITY-001` | V2-M1 | Public architecture description matches the approved capability contracts. | PROPOSED | `PROPOSED-NEW-COMMUNITY-002`, `-018-01`, `-018-02`, mapped by program decision D-217 (planning allocation; not baselined, no credit). Community-002 is authorized and IN_PROGRESS (`milestones/V2-M1/PROPOSED-NEW-COMMUNITY-002/`); 018-01 and 018-02 are not yet authorized to start |
 | `V2-M3-COMMUNITY-001` | V2-M3 | Public integration guide matches the control-plane contract. | PROPOSED | None yet |
 | `V2-M7-COMMUNITY-001` | V2-M7 | Public documentation reflects the live and results interfaces. | PROPOSED | None yet |
 | `V2-M8-COMMUNITY-001` | V2-M8 | Release, security disposition and licence review complete. | PROPOSED | None yet |

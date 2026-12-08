@@ -1,10 +1,10 @@
 # PROPOSED-NEW-COMMUNITY-002: Cross-capability architecture documentation
 
-Status: IN_PROGRESS. Program planning row `PROPOSED-NEW-COMMUNITY-002` (APPROVED_PLAN, estimate 4, M1; D-109 plan register). Repository milestone: `V2-M1-COMMUNITY-001` ("Public architecture description matches the approved capability contracts."). The program's record of that milestone still has an empty task list; this file does not map the task to it.
+Status: IN_PROGRESS. Program planning row `PROPOSED-NEW-COMMUNITY-002` (APPROVED_PLAN, estimate 4, M1; D-109 plan register). Repository milestone: `V2-M1-COMMUNITY-001` ("Public architecture description matches the approved capability contracts."), mapped by kritva-program D-217 (2026-12-08; merged in kritva-program PR #272). The mapping is a planning allocation: the program's `milestones.json` keeps an empty task list, as its validator requires until a baselined task exists.
 
 ## Start
 
-The owner (Dinesh) instructed in chat on 2026-12-08: "start Community-002 (the architecture document) in kritvaos-community". That instruction starts the work. It is not an approval record, not a program decision, not a baseline entry and not task acceptance. The M1 closure execution plan in kritva-program (section 4.2) classes this row as Owner-discretionary and says execution needs a separate Owner decision recorded in the program; that record is still to be made.
+The owner (Dinesh) instructed in chat on 2026-12-08: "start Community-002 (the architecture document) in kritvaos-community". That instruction started the work. Execution is authorized by kritva-program D-217, which the M1 closure execution plan (section 4.2) required for this Owner-discretionary row. Neither is a baseline entry or task acceptance.
 
 ## Scope
 
@@ -27,15 +27,16 @@ The deliverable is [docs/architecture/CROSS_CAPABILITY_ARCHITECTURE.md](../../..
 
 ## Acceptance criteria
 
-[ACCEPTANCE_CRITERIA.md](ACCEPTANCE_CRITERIA.md): PROPOSED, awaiting Owner approval.
+[ACCEPTANCE_CRITERIA.md](ACCEPTANCE_CRITERIA.md): AC-001 to AC-008 approved as written by kritva-program D-217, pinned to commit `4222e876c0bbc9dfb80e7e41929102168cbcae81` (sha256 `ad24f9ec647cb21ee7f9aa45073d896e8649f4a84e843ffaecd498c8e2023022`). The file's own status line still reads PROPOSED and is deliberately left unchanged, because any edit would break that pin; D-217 is the approval record.
 
 ## Work so far
 
-- 2026-12-08: task record, proposed criteria and the first draft of the architecture document; Control Plane, Sim and submodule wording corrected in `ARCHITECTURE.md` and `README.md`.
+- 2026-12-08: task record, proposed criteria and the first draft of the architecture document; Control Plane, Sim and submodule wording corrected in `ARCHITECTURE.md` and `README.md` (PR #53).
+- 2026-12-08: mapping, execution authorization and criteria approval recorded in kritva-program D-217 (PR #272).
 
 ## Open before acceptance
 
-1. Owner decision in kritva-program authorizing execution of this row, approving the criteria and saying whether it maps to `V2-M1-COMMUNITY-001` (audit finding CM1-02).
+1. ~~Owner decision on execution, criteria and mapping (audit finding CM1-02)~~: done, kritva-program D-217. This also meets AC-008.
 2. Owner clarification of the milestone outcome "approved capability contracts", given that Mind, Motion, Skill and Core are preview-tagged drafts (audit finding CM1-03).
 3. Owner review of the document under interim D-047 (not independent).
 4. A baseline amendment before any credit; this repository creates none.
