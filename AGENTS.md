@@ -39,7 +39,9 @@ consult the following sources in this order:
 6. `docs/architecture/REPOSITORY_ARCHITECTURE.md`
 7. `toolchain/VERSIONS.yaml`
 8. Relevant component `README.md`
-9. Relevant ADRs under `docs/adr/`
+9. Relevant decision records: kritva-program `v2/DECISIONS.md` and the owning
+   repository's own decision record (see
+   `docs/architecture/REPOSITORY_ARCHITECTURE.md` section 33)
 
 The root `ARCHITECTURE.md` is the canonical system architecture.
 
@@ -661,7 +663,7 @@ Changes to the baseline toolchain require:
 2. compatibility assessment
 3. validation
 4. changelog update
-5. ADR when the change is architecturally significant
+5. decision record when the change is architecturally significant (section 25)
 
 ---
 
@@ -851,8 +853,11 @@ System architecture
 Repository structure
     → `docs/architecture/REPOSITORY_ARCHITECTURE.md`
 
-Architecture decision
-    → `docs/adr/`
+Program decision
+    → kritva-program `v2/DECISIONS.md`
+
+Repository-local decision
+    → the owning repository's decision record
 
 Requirements
     → `docs/requirements/`
@@ -870,9 +875,14 @@ Do not duplicate the same architectural truth across many documents.
 
 ---
 
-## 25. ADR Requirements
+## 25. Decision Record Requirements
 
-An ADR should be considered when a change affects:
+This repository has no `docs/adr/` directory and keeps no second central
+decision log (kritva-program D-228). A program-wide decision is proposed as a
+row in kritva-program `v2/DECISIONS.md`; rationale that is local to another
+repository goes in that repository's own decision record.
+
+A decision record should be considered when a change affects:
 
 - architecture
 - component boundaries
@@ -963,7 +973,7 @@ Before modifying code, agents should:
 5. Check relevant tests.
 6. Check relevant architecture documentation.
 7. Identify dependencies.
-8. Determine whether an ADR is required.
+8. Determine whether a decision record is required (section 25).
 
 Do not edit first and understand later.
 
@@ -1034,7 +1044,7 @@ A pull request should clearly describe:
 - safety impact where applicable
 - security impact where applicable
 
-For architecture-impacting changes, include the relevant ADR.
+For architecture-impacting changes, cite the relevant decision record (a kritva-program D-nnn or the owning repository's record).
 
 Every push command is given together with this text: the title and body of the pull request, filled in on `.github/PULL_REQUEST_TEMPLATE.md`, in a `gh pr create --draft --base main --head <branch> --title ... --body-file -` block directly after the push. Never hand over a push command without it.
 
