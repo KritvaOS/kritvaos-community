@@ -1,5 +1,7 @@
 # Kritva Repository Architecture
 
+**Current state (2026-12-13).** KritvaOS is built from separate repositories. This repository, `kritvaos-community`, is the system architecture and integration repository: it holds the root `ARCHITECTURE.md`, the runtime and hardware-abstraction libraries, examples, tests and planning, and it attaches the capability repositories as pinned Git submodules (section 4). The roster and order of repositories are owned by kritva-program (`v2/planning/repo-pipeline.json`), and program decisions are recorded in kritva-program `v2/DECISIONS.md` (section 33). Sections that still show a single source tree (for example sections 8 to 15, 18 to 20 and 84) describe the intended layout inside each owning repository or a future destination, not what this repository contains; each section says which.
+
 ## 1. Purpose
 
 This document defines how the Kritva source tree is organized to implement the system architecture defined in the root [`ARCHITECTURE.md`](../../ARCHITECTURE.md).
@@ -59,141 +61,92 @@ Repository boundaries should be introduced when there is a concrete engineering 
 
 ---
 
-## 4. Initial Repository Model
+## 4. Repository Model
 
-The recommended initial model is a **modular monorepo**.
+KritvaOS uses **separate repositories with one integration repository**.
 
-```text
-KritvaOS/
-│
-├── core/
-├── sense/
-├── mind/
-├── motion/
-├── skill/
-├── sim/
-├── sdk/
-│
-├── hardware/
-├── drivers/
-│
-├── soc/
-│   ├── nexus/
-│   └── edge/
-│
-├── examples/
-├── tests/
-├── tools/
-├── docs/
-│
-├── README.md
-├── ARCHITECTURE.md
-├── CONTRIBUTING.md
-├── LICENSE
-└── VERSION
-```
+`kritvaos-community` is the integration point. The capability and library repositories are attached here as Git submodules, each pinned to a reviewed commit:
 
-This model is appropriate during early architecture and pre-alpha development because changes often cross multiple layers.
+| Path here | Repository | Role |
+|---|---|---|
+| `core/` | [KritvaOS/kritva-core](https://github.com/KritvaOS/kritva-core) | Core Foundation library; the runtime and hardware layers here build against it |
+| `sense/` | [KritvaOS/kritva-sense](https://github.com/KritvaOS/kritva-sense) | Sense data contract and reference validator |
+| `mind/` | [KritvaOS/kritva-mind](https://github.com/KritvaOS/kritva-mind) | Mind request, context and result contracts |
+| `motion/` | [KritvaOS/kritva-motion](https://github.com/KritvaOS/kritva-motion) | Motion command and state contract |
+| `skill/` | [KritvaOS/kritva-skill](https://github.com/KritvaOS/kritva-skill) | Skill manifest and execution contract |
+| `sdk/` | [KritvaOS/kritva-sdk](https://github.com/KritvaOS/kritva-sdk) | Developer-facing Python SDK (kritva-program D-149) |
+| `sim/` | [KritvaOS/kritva-sim](https://github.com/KritvaOS/kritva-sim) | Simulation artifact and scenario/replay contracts (D-206) |
+
+Only `core/` is a build dependency of this repository. The other submodules are registered with no source, build or runtime link here; see [README.md](../../README.md) for the integration state and [CROSS_CAPABILITY_ARCHITECTURE.md](CROSS_CAPABILITY_ARCHITECTURE.md) for how the capability contracts relate.
+
+Other repositories in the program are separate and are not attached here:
+
+| Repository | Role |
+|---|---|
+| [KritvaOS/kritva-program](https://github.com/KritvaOS/kritva-program) | Program decisions, baseline, approvals, status and tooling |
+| [KritvaOS/kritva-studio](https://github.com/KritvaOS/kritva-studio) | Developer workflow application, through the SDK (D-166) |
+| [KritvaOS/kritva-control-plane-api](https://github.com/KritvaOS/kritva-control-plane-api) | Public Control Plane API contract (D-162); the implementation is private (D-156, D-205) |
+| [KritvaOS/kritva-actuator](https://github.com/KritvaOS/kritva-actuator) and its child repositories (`-s`, `-m`, `-l`, `-embedded`) | Actuator family: KritvaOS-facing driver and integration in the parent, firmware in `-embedded`, variant mechanical design in `-s`, `-m`, `-l` |
+
+Whether and how any of these is attached here is decided in kritva-program.
 
 ---
 
-## 5. Why a Monorepo Initially
+## 5. How the Model Evolved
 
-A monorepo provides several advantages during architecture validation.
+The project began as a single modular monorepo, because pre-alpha changes often crossed several layers and the boundaries were not yet known. The original plan placed `core/`, `sense/`, `mind/`, `motion/`, `skill/`, `sim/`, `sdk/`, `hardware/`, `drivers/` and `soc/` in one tree.
 
-### 5.1 Cross-Layer Changes
+The capability layers were split into their own repositories once the criteria of section 48 held for them: each has its own contract, version, owner, acceptance criteria and CI, and each is reviewed and tagged on its own cadence. The monorepo layout is kept in this document only as the source of the directory names used inside each repository.
 
-A change to Core may affect:
+Cross-layer work is now coordinated by:
 
-```text
-Core
- ↓
-Sense
- ↓
-Motion
- ↓
-Skill
- ↓
-SDK
-```
-
-Keeping these components together makes architectural iteration easier.
-
-### 5.2 Unified Testing
-
-The same repository can execute:
-
-- Unit tests
-- Contract tests
-- Integration tests
-- Simulation tests
-- Renode tests
-- Hardware-in-the-loop tests
-
-### 5.3 Shared Interfaces
-
-Common interfaces can be evolved without coordinating multiple external repositories.
-
-### 5.4 Early Architecture Validation
-
-The project is still determining:
-
-- API boundaries
-- Module boundaries
-- Hardware/software boundaries
-- Repository boundaries
-
-Premature repository separation would make these changes more expensive.
+- versioned contracts in the owning repository, consumed only through declared, pinned versions;
+- submodule pointers here, changed only by an explicit, reviewed pointer update;
+- the capability contract inventory and compatibility matrix (kritvaos-community task `PROPOSED-NEW-COMMUNITY-018-01`, authorized by kritva-program D-227);
+- program decisions in kritva-program for anything that changes ownership or placement.
 
 ---
 
 ## 6. Top-Level Directory Structure
 
-Recommended structure:
+Main directories and files of this repository (main branch, 2026-12-13; planning notes and hidden configuration directories are left out):
 
 ```text
-KritvaOS/
+kritvaos-community/
 │
-├── core/
-├── sense/
-├── mind/
-├── motion/
-├── skill/
-├── sim/
-├── sdk/
+├── core/  sense/  mind/  motion/  skill/  sdk/  sim/   (Git submodules, section 4)
 │
-├── hardware/
-├── drivers/
-│
-├── soc/
-│   ├── nexus/
-│   └── edge/
-│
+├── runtime/        KOS runtime library
+├── hardware/       hardware abstraction, mock, remote and transport libraries (section 16)
 ├── examples/
 ├── tests/
-├── tools/
+├── config/
+├── toolchain/
+├── scripts/
+├── planning/
+├── status/
+├── project/
 │
 ├── docs/
 │   ├── architecture/
+│   ├── development/
 │   ├── requirements/
-│   ├── api/
 │   ├── verification/
-│   └── adr/
-│
-├── scripts/
+│   └── images/
 │
 ├── README.md
 ├── ARCHITECTURE.md
-├── CONTRIBUTING.md
-├── LICENSE
-├── VERSION
 ├── AGENTS.md
-└── .gitignore
+├── CONTRIBUTING.md
+├── SECURITY.md
+├── CMakeLists.txt
+├── CMakePresets.json
+├── Makefile
+├── LICENSE
+└── NOTICE
 ```
 
-Not every directory must be implemented immediately.
-
-The structure establishes the intended architectural destination.
+There is no `drivers/`, `soc/` or `tools/` directory here, and none is planned in this repository (sections 17 and 18). There is no `docs/adr/` directory (section 33).
 
 ---
 
@@ -212,6 +165,8 @@ sdk
 ```
 
 Their responsibilities should remain aligned with the system architecture.
+
+Each module is its own repository, attached here as a submodule (section 4). The directory structures shown in sections 8 to 15 are the intended internal layout of each repository and are owned and documented there; the owning repository's README and contract are authoritative when they differ from this document.
 
 ---
 
@@ -468,48 +423,36 @@ The SDK should expose supported customer-facing APIs without exposing unnecessar
 
 ## 16. Hardware Directory
 
-`hardware/` contains hardware abstraction and platform integration that does not belong exclusively to one SoC implementation.
-
-Possible structure:
+`hardware/` contains the KOS-I3 hardware abstraction and the libraries built on it:
 
 ```text
 hardware/
-├── abstraction/
-├── sensors/
-├── actuators/
-├── interfaces/
-├── boards/
-├── platforms/
-└── docs/
+├── abstraction/   device and endpoint interfaces (library; depends on Core only)
+├── mock/          mock devices and endpoints for tests and examples (no driver, bus or transport)
+├── remote/        Nexus-side remote proxies and the Edge service (KOS-I4)
+└── transport/     Nexus-Edge protocol and transport layer, with a simulated transport (KOS-I4)
 ```
 
-Hardware-specific drivers may live under `drivers/`.
+The abstraction is described in [DEVICE_ENDPOINT_ARCHITECTURE.md](hardware/DEVICE_ENDPOINT_ARCHITECTURE.md), and what a real actuator driver must provide is in [DRIVER_SAFETY_CONTRACT.md](hardware/DRIVER_SAFETY_CONTRACT.md).
+
+The endpoint abstraction is a software abstraction only. This repository owns no concrete device driver, no firmware and no physical safety authority (kritva-program D-229).
+
+Integration adapters between the capability contracts and the endpoint abstraction belong here: for example, Motion's Execution Backend Interface implemented over actuator endpoints, and Sense sample producers over sensor endpoints. Capability repositories do not depend on this repository (D-229).
 
 ---
 
-## 17. Drivers Directory
+## 17. Drivers
 
-`drivers/` contains hardware-specific software interfaces.
+Concrete drivers do not live in this repository (kritva-program D-229):
 
-Potential structure:
+| Kind | Where it lives |
+|---|---|
+| Platform services (scheduler, clock, timer, watchdog) | Contracts in kritva-core; implementations in platform adapters supplied by the integrator |
+| Actuator driver facing KritvaOS | The kritva-actuator parent repository (`software/`) |
+| Actuator firmware | kritva-actuator-embedded |
+| Sensor drivers | A sensor-driver repository, created only when a real sensor task exists |
 
-```text
-drivers/
-├── sensors/
-├── actuators/
-├── communication/
-├── storage/
-├── gpio/
-├── spi/
-├── i2c/
-├── uart/
-├── pwm/
-├── adc/
-├── ethercat/
-└── docs/
-```
-
-Drivers should depend downward toward hardware and upward only through defined abstractions.
+Drivers implement the endpoint interfaces of section 16 and depend downward toward hardware. When implementation of the kritva-actuator driver starts, it needs the endpoint abstraction as a dependency; at that point the owner decides between pinning this repository from the actuator parent and moving the abstraction into a dedicated repository (D-229). Neither happens automatically.
 
 ---
 
@@ -524,6 +467,8 @@ soc/
 ```
 
 Each platform is treated as a family rather than one fixed chip.
+
+No `soc/` directory exists in this repository. Sections 18 to 20 describe the intended structure of future Nexus and Edge platform repositories; where they are created is a kritva-program decision.
 
 ---
 
@@ -614,9 +559,9 @@ However, the physical implementation may vary by product.
 Subnode and Endpoint implementations may be distributed across:
 
 ```text
-hardware/
-drivers/
-soc/edge/
+hardware/                 (this repository: abstraction, mock, remote)
+device-family repositories (concrete drivers and firmware, section 17)
+future Edge platform repositories
 ```
 
 depending on their ownership and implementation.
@@ -835,25 +780,21 @@ Verification should map back to requirements.
 
 ---
 
-## 33. ADR Documentation
+## 33. Decision Records
 
-Architecture decisions belong under:
+Program-wide decisions (ownership, placement, scope, baselines, gates) are recorded only in kritva-program [`v2/DECISIONS.md`](https://github.com/KritvaOS/kritva-program/blob/main/v2/DECISIONS.md). This repository keeps no second central decision log and has no `docs/adr/` directory (kritva-program D-228).
 
-```text
-docs/adr/
-```
+Repository-local rationale stays in each repository's own format, for example:
 
-Example:
+| Repository | Decision record |
+|---|---|
+| kritva-core | `docs/security/SECURITY_DECISIONS.md` and the release reviews under `planning/milestones/` |
+| kritva-motion | `architecture/MOTION_DECISIONS.md` |
+| kritva-skill | ADRs under `docs/architecture/` |
+| kritva-sdk | `docs/adr/` |
+| kritva-actuator | `planning/v1/DECISIONS.md` (ACT-DEC records) |
 
-```text
-docs/adr/
-├── ADR-0001-architecture-principles.md
-├── ADR-0002-core-boundary.md
-├── ADR-0003-nexus-edge-model.md
-├── ADR-0004-repository-model.md
-├── ADR-0005-ros2-integration.md
-└── ADR-0006-real-time-model.md
-```
+The questions earlier planned here as ADRs are tracked as follows: the repository model in sections 4 and 5; the Core boundary in kritva-core `docs/architecture/BOUNDARIES.md`; hardware abstraction and driver placement in D-229; ROS 2 integration and the real-time model as gaps AG-08 and AG-04 of the [Architecture Gap Closure Proposal v1.1](https://github.com/KritvaOS/kritva-program/blob/main/v2/proposals/ARCHITECTURE_GAP_CLOSURE_v1.1.md) (D-228).
 
 ---
 
@@ -1134,44 +1075,19 @@ Git submodules may be used for components that have:
 
 They should not be used merely to make the directory tree appear modular.
 
+The submodules in use are listed in section 4. A submodule pointer is changed only by an explicit, reviewed update in this repository; changes to a submodule are made and committed in that repository first ([AGENTS.md](../../AGENTS.md)).
+
 ---
 
-## 46. Potential Submodule Candidates
+## 46. Further Repository Candidates
 
-Future candidates may include:
-
-```text
-soc/nexus
-soc/edge
-sim
-```
-
-or independent hardware/IP repositories.
-
-However, no component should be split before its boundary is sufficiently stable.
+Sim has already been split (kritva-sim, D-206). Remaining candidates are the Nexus and Edge platforms and independent hardware or IP repositories. No component should be split before its boundary is sufficiently stable (section 48).
 
 ---
 
 ## 47. Hybrid Repository Model
 
-The long-term model may be:
-
-```text
-KritvaOS
-│
-├── Core
-├── Sense
-├── Mind
-├── Motion
-├── Skill
-├── SDK
-│
-├── Submodule → Kritva Sim
-├── Submodule → Nexus
-└── Submodule → Edge
-```
-
-The top-level repository remains the integration point.
+The hybrid model is in use: separate repositories for Core, the capability layers, the SDK and Sim, attached here as submodules, with this repository as the integration point (section 4). Nexus and Edge platform repositories would join the same model when created.
 
 ---
 
@@ -1188,7 +1104,7 @@ A component should be considered for repository separation when several of these
 7. Access control requires separation.
 8. IP/licensing requirements require separation.
 
-If these conditions are not present, keeping the component in the monorepo is usually simpler.
+If these conditions are not present, keeping the component inside an existing repository is usually simpler.
 
 ---
 
@@ -1272,7 +1188,7 @@ Intern 2
    → hardware/abstraction/
 
 Intern 3
-   → drivers/sensors/
+   → a sensor-driver repository, when a real sensor task exists (section 17)
 
 Intern 4
    → soc/edge/
@@ -1387,9 +1303,11 @@ The repository should establish clear sources of truth.
 | System architecture | `ARCHITECTURE.md` |
 | Repository architecture | `docs/architecture/REPOSITORY_ARCHITECTURE.md` |
 | Requirements | `docs/requirements/` |
-| Public APIs | `docs/api/` and component headers |
+| Public APIs | Component headers here; each capability repository's contract |
 | Verification | `docs/verification/` |
-| Architecture decisions | `docs/adr/` |
+| Program decisions | kritva-program `v2/DECISIONS.md` (section 33) |
+| Repository-local decisions | Each repository's own decision record (section 33) |
+| Repository roster and order | kritva-program `v2/planning/repo-pipeline.json` |
 | Project overview | `README.md` |
 
 ---
@@ -1533,9 +1451,9 @@ EtherCAT should be treated as a communication technology within the hardware and
 Possible organization:
 
 ```text
-drivers/ethercat/
-soc/edge/
-tests/ethercat/
+device-family or platform repositories (EtherCAT drivers, section 17)
+future Edge platform repositories
+tests/ethercat/   (integration tests here, when a real task exists)
 ```
 
 The exact implementation may later become an independent repository if warranted.
@@ -1810,15 +1728,13 @@ Conceptually:
 examples/
     robot_vertical_slice/
 
-core/
+core/            (submodule)
 hardware/
-drivers/
-soc/
-    nexus/
-    edge/
 tests/
     integration/
     renode/
+device-family repositories   (drivers, section 17)
+future Nexus and Edge repositories
 ```
 
 The objective is to prove:
@@ -1911,6 +1827,8 @@ Open + Commercial Repository Ecosystem
 
 The transition should be driven by engineering needs rather than organizational fashion.
 
+As of 2026-12-13 the program is between phase 3 and phase 4: the capability layers, SDK and Sim are separate repositories attached as submodules, and the Nexus and Edge platform repositories do not exist yet.
+
 ---
 
 ## 84. Recommended Long-Term Repository Model
@@ -1980,9 +1898,9 @@ This provides a practical path from an early open-source project to a larger rob
 
 ## Status
 
-**Repository Architecture Status:** Early Architecture / Pre-Alpha
+**Repository Architecture Status:** Pre-Alpha. Revised on 2026-12-13 to the separate-repository model (kritva-program D-228 gap AG-15 and D-229).
 
-This document should evolve together with `ARCHITECTURE.md`, requirements, APIs, verification plans, and ADRs.
+This document should evolve together with `ARCHITECTURE.md`, requirements, APIs, verification plans and the decision records of section 33.
 
 
 ## KOS-I3 Hardware Abstraction Placement
@@ -2018,7 +1936,7 @@ The reference executable belongs under:
 examples/device_demo/
 ```
 
-This placement does not imply that every future Device/Endpoint implementation belongs in one directory. Physical drivers remain under `drivers/`, while platform-specific implementations may live under `soc/edge/` or another appropriate platform area.
+This placement does not imply that every future Device/Endpoint implementation belongs in one directory. Physical drivers live in device-family repositories (section 17, kritva-program D-229), and platform-specific implementations in future Edge platform repositories.
 
 The repository must preserve the following dependency direction:
 
