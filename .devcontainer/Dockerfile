@@ -27,11 +27,15 @@ ENV LC_ALL=C.UTF-8
 
 ENV DEBIAN_FRONTEND=noninteractive
 
-# Prevent interactive prompts during package installation. Ubuntu archive
-# mirrors can briefly publish package indexes before all referenced package
-# archives are available (or while old archives are being rotated). Retry the
-# complete update/install transaction so a fresh index is used on each attempt.
+# Keep the base-image package set reproducible. Bump this snapshot deliberately
+# when refreshing the development container's Ubuntu package baseline.
+ARG UBUNTU_SNAPSHOT=20261216T000000Z
+
+# Prevent interactive prompts during package installation. A dated Ubuntu
+# snapshot keeps package indexes and archives immutable and consistent; the
+# retry loop remains as protection against transient transport failures.
 RUN set -eu; \
+    sed -i "/^Suites:/a Snapshot: ${UBUNTU_SNAPSHOT}" /etc/apt/sources.list.d/ubuntu.sources; \
     installed=0; \
     for attempt in 1 2 3; do \
         echo "APT install attempt ${attempt}/3"; \
