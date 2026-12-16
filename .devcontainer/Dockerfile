@@ -27,37 +27,56 @@ ENV LC_ALL=C.UTF-8
 
 ENV DEBIAN_FRONTEND=noninteractive
 
-# Prevent interactive prompts during package installation.
-RUN apt-get update && \
-    apt-get install -y --no-install-recommends \
-        ca-certificates \
-        curl \
-        wget \
-        git \
-        sudo \
-        bash \
-        vim \
-        nano \
-        less \
-        file \
-        tree \
-        unzip \
-        zip \
-        pkg-config \
-        build-essential \
-        cmake \
-        ninja-build \
-        clang \
-        clang-format \
-        clang-tidy \
-        lldb \
-        gdb \
-        python3 \
-        python3-pip \
-        python3-venv \
-        python3-yaml \
-        shellcheck \
-        && \
+# Prevent interactive prompts during package installation. Ubuntu archive
+# mirrors can briefly publish package indexes before all referenced package
+# archives are available (or while old archives are being rotated). Retry the
+# complete update/install transaction so a fresh index is used on each attempt.
+RUN set -eu; \
+    installed=0; \
+    for attempt in 1 2 3; do \
+        echo "APT install attempt ${attempt}/3"; \
+        apt-get clean; \
+        rm -rf /var/lib/apt/lists/*; \
+        if apt-get -o Acquire::Retries=3 \
+                   -o Acquire::http::No-Cache=true \
+                   -o Acquire::https::No-Cache=true update && \
+           apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
+               ca-certificates \
+               curl \
+               wget \
+               git \
+               sudo \
+               bash \
+               vim \
+               nano \
+               less \
+               file \
+               tree \
+               unzip \
+               zip \
+               pkg-config \
+               build-essential \
+               cmake \
+               ninja-build \
+               clang \
+               clang-format \
+               clang-tidy \
+               lldb \
+               gdb \
+               python3 \
+               python3-pip \
+               python3-venv \
+               python3-yaml \
+               shellcheck; then \
+            installed=1; \
+            break; \
+        fi; \
+        if [ "${attempt}" -lt 3 ]; then \
+            echo "APT update/install failed; clearing package lists and retrying."; \
+            sleep 10; \
+        fi; \
+    done; \
+    test "${installed}" -eq 1; \
     rm -rf /var/lib/apt/lists/*
 
 
