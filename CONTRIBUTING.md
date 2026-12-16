@@ -164,24 +164,13 @@ For C++:
 
 Documentation must preserve terminology defined by the architecture.
 
-## 14. Kritva Core Rules
+## 14. What Belongs in This Repository
 
-Contributions to `kritva-core` must preserve Core's platform-independent role.
+This repository holds the KritvaOS host software: the KOS-I2 runtime host (`runtime/`), the KOS-I3 device and endpoint abstraction with mock devices and the KOS-I4 protocol, simulated transport and remote endpoints (`hardware/`), the demos in `examples/` and their tests. [README.md](README.md) section 5 lists every directory and its state.
 
-Core should not directly depend on:
-
-```text
-ROS2
-DDS
-EtherCAT
-specific robot vendors
-specific MCU SDKs
-cloud platforms
-commercial databases
-robot-specific algorithms
-```
-
-unless an approved architecture decision explicitly changes the boundary.
+- `core/`, `sense/`, `mind/`, `motion/`, `skill/`, `sdk/` and `sim/` are Git submodules that point at their own repositories. Contribute to that code in its own repository, under that repository's contribution rules. A change to a submodule pointer here needs an explicit decision.
+- There is no RTL, SoC or concrete hardware-driver code here, and none is planned here. Concrete drivers belong to device-family repositories and SoC platforms to future Nexus and Edge repositories; see [docs/architecture/REPOSITORY_ARCHITECTURE.md](docs/architecture/REPOSITORY_ARCHITECTURE.md).
+- Before adding a dependency, follow the dependency discipline in [AGENTS.md](AGENTS.md) section 21; [ARCHITECTURE.md](ARCHITECTURE.md) sets the component boundaries.
 
 ## 15. Testing Requirements
 
@@ -197,43 +186,43 @@ Simulation Test
 Hardware-in-the-Loop Test
 ```
 
-For Core Foundation changes, unit tests and API/contract tests are normally expected.
+For changes to a public interface (runtime, device abstraction or protocol), unit tests and contract tests are normally expected. The testing and regression strategy is in [docs/verification/](docs/verification/), and `make preflight` runs the local build and tests (section 20).
 
 ## 16. Documentation Requirements
 
-Public API changes should update appropriate documentation, such as:
+Public API changes should update the documents that own the affected facts:
 
 ```text
-API.md
-REQUIREMENTS.md
-ARCHITECTURE.md
-TESTING.md
-CHANGELOG.md
+ARCHITECTURE.md                 system architecture
+docs/architecture/              component and repository architecture
+docs/requirements/              requirements
+docs/verification/              verification, testing and regression strategy
+CHANGELOG.md                    notable changes
 ```
 
 New public APIs should document purpose, ownership, lifetime, inputs, outputs, failure behavior, thread-safety assumptions where relevant, and compatibility expectations.
 
 ## 17. File Header Standard
 
-KritvaOS Community source files should use the standard header:
+KritvaOS Community source files use the standard header. Templates for each file type are in [docs/development/templates/](docs/development/templates/), and `make header-check` validates the headers. The C++ template is:
 
 ```cpp
 //==============================================================================
 // Copyright (c) 2026 Kritva Robotics Private Limited.
 // SPDX-License-Identifier: Apache-2.0
 //
-// File        : example.hpp
-// Description : Example KritvaOS API.
+// File        : <filename>
+// Description : <short description>
 //
-// Component   : Kritva Core
-// Module      : Example
-// Layer       : Core Foundation
+// Component   : <component>
+// Module      : <module>
+// Layer       : <architectural layer>
 //
-// Requirements: CORE-XXX-001
-// API         : CORE-API-XXX
+// Requirements: <requirement IDs>       // Optional
+// API         : <API reference>         // Optional
 //
-// Author      : KritvaOS Core Team
-// Created     : YYYY-MM-DD
+// Author      : <team/name>
+// Created     : DD-MM-YYYY
 //==============================================================================
 ```
 
@@ -290,7 +279,7 @@ Commit messages follow the Kritva commit standard (kritva-program decision D-053
 Examples:
 
 ```text
-feat(core): add lifecycle state API
+feat(runtime): add lifecycle state API
 
 Task: <task ID from the planning records>
 ```
@@ -344,13 +333,7 @@ Maintainers may accept, request changes, defer, reject, redesign, replace, or pa
 
 ## 24. Community Governance
 
-Significant architectural decisions should be documented through Architecture Decision Records where appropriate.
-
-Recommended location:
-
-```text
-docs/adr/
-```
+Significant architectural decisions are recorded, not left implicit in code. This repository keeps no `docs/adr/` directory and no second decision log: a program-wide decision is proposed as a row in kritva-program `v2/DECISIONS.md`, and rationale local to another repository goes in that repository's own decision record ([AGENTS.md](AGENTS.md) section 25).
 
 ## 25. Enterprise Boundary
 
