@@ -200,7 +200,7 @@ CI runs six workflows. `make check` is a local command and is not the same as CI
 
 | Workflow | Trigger | What it runs |
 |---|---|---|
-| `KritvaOS CI` (`ci.yml`) | push and pull request on `main`, `master`, `develop` | Toolchain validation in the development container; a Debug build and `ctest`; a matrix of the `release`, `asan` and `ubsan` presets (build and `ctest`); the source-header check |
+| `KritvaOS CI` (`ci.yml`) | push and pull request on `main`, `master`, `develop` | Toolchain validation in the development container; a Debug build and `ctest`; a matrix of the `release`, `asan` and `ubsan` presets (build and `ctest`); the source-header check; the clang-format ratchet (`scripts/lint/check_format.py` and its tests, in the development container) |
 | `Source Header Check` | every push and pull request | `python3 scripts/lint/check_source_headers.py --mode tracked --strict` |
 | `Status Report Check` | every push and pull request | the status generator tests, `gen_status.py --check-facts` and the schema checksum |
 | `commit-message-check` | pull requests | the unit tests of both commit checkers, then `check_commit_messages.py` on the commits in the pull request (rejects session trailers and links) and `check_commit_format.py` on the same commits (the D-053 form; blocking since D-061) |
@@ -213,10 +213,11 @@ The planning record once said Release, ASan and UBSan results were local evidenc
 |---|---|---|
 | `make help`, `make info`, `make docs`, `make tree`, `make environment`, `make status`, `make branch`, `make submodule-status`, `make git-hooks`, `make header-check-version` | read-only | information only |
 | `make header-check` | check | source-header lint |
+| `make format-check` | check | clang-format 18 ratchet: no tracked C/C++ file may need more formatting changes than [config/clang_format_baseline.json](config/clang_format_baseline.json) allows, and a new file must be formatted; `scripts/lint/check_format.py --update-baseline` lowers entries after reformatting and never raises one; needs clang-format 18 (the development container has it) |
 | `make check` | check | runs `header-check` only; it does not build or test |
 | `make check-readme` | check | structural check of this README only (metadata, topics, relative links, placeholders); a PASS does not show the content is accurate; not part of `make check` or CI |
 | `make pre-pr` | check | runs `make check` and `make status` |
-| `make preflight` | generate (writes `build/debug`) | the CI checks that run on this machine, locally: the header check (`make check`), the README check and its tests, the commit checker tests and the commit checks (including the DCO sign-off) over your branch commits, the progress report check, the status generator tests, the status facts check, the status schema check and the CMake debug build with CTest (`make build-test`, which needs `cmake` and the `core` submodule); lists every failure; run `git fetch origin` first; it does not run `secret-scan` or the toolchain validation and does not replace CI |
+| `make preflight` | generate (writes `build/debug`) | the CI checks that run on this machine, locally: the header check (`make check`), the README check and its tests, the commit checker tests and the commit checks (including the DCO sign-off) over your branch commits, the progress report check, the status generator tests, the status facts check, the status schema check, the CMake debug build with CTest (`make build-test`, which needs `cmake` and the `core` submodule) and the clang-format ratchet (`make format-check`, which needs clang-format 18); lists every failure; run `git fetch origin` first; it does not run `secret-scan` or the toolchain validation and does not replace CI |
 | `make hooks-install`, `make preflight-hook-off` | modify | `hooks-install` makes `git push` run `make preflight` in this clone; `preflight-hook-off` turns that off (`git push --no-verify` skips it once) |
 | `make submodules` | modify (fetches every registered submodule: `core`, `sense`, `mind`, `motion`, `skill`, `sdk`, `sim`) | needs network |
 | `make clean` | modify (deletes local generated artefacts) | local only |

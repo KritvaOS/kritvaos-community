@@ -120,6 +120,16 @@ jobs:
       - name: Source header check
         run: python3 scripts/lint/check_source_headers.py --mode tracked --strict
 
+      # KCI-COMM-08: clang-format 18 ratchet against config/clang_format_baseline.json,
+      # in the development container, which has the toolchain's clang-format.
+      - name: Format check (clang-format ratchet)
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" \
+            -v "${{ github.workspace }}:/workspaces/KritvaOS" \
+            -w /workspaces/KritvaOS \
+            kritvaos-dev:0.1 \
+            sh -c 'python3 -m unittest discover -s tests/format_check -v && python3 scripts/lint/check_format.py'
+
   # KOS-CI-001: Release and sanitizer builds of the full test suite, run in
   # the same development container as the Debug job.
   variants:
