@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # File        : commit-message-check.yml
-# Description : GitHub Actions check of commit messages: no AI session trailers, the D-053 commit format, and the DCO sign-off (D-141)
+# Description : GitHub Actions check of commit messages: no AI session trailers, the D-053 commit format, and the DCO sign-off (D-141); and no merge-conflict markers in changed files
 #
 # Component   : Infrastructure
 # Module      : Repository Security Controls
@@ -43,3 +43,12 @@ jobs:
         run: python3 scripts/security/check_commit_format.py --range "origin/${{ github.base_ref }}..HEAD"
       - name: Check the DCO sign-off (D-140, enforced under D-141)
         run: python3 scripts/security/check_dco_signoff.py --range "origin/${{ github.base_ref }}..HEAD"
+      - name: Test the conflict-marker checker
+        run: python3 scripts/security/test_check_conflict_markers.py -v
+      - name: Check changed files for merge-conflict markers
+        shell: bash
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git rev-parse --verify --quiet "origin/$BASE_REF^{commit}" >/dev/null || { echo "base origin/$BASE_REF not fetched"; exit 2; }
+          git diff --name-only --diff-filter=AMR -z "origin/$BASE_REF" HEAD | xargs -0 -r python3 scripts/security/check_conflict_markers.py

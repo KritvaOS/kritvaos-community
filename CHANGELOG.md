@@ -109,6 +109,10 @@ architecture, hardware, verification, and breaking changes.
 - Validated `make ci` successfully.
 - Confirmed zero toolchain warnings and failures for the validated
   core and CI profiles.
+- Added a merge-conflict-marker check: the `commit-message-check`
+  workflow and `make preflight` run
+  `scripts/security/check_conflict_markers.py` over the files a
+  pull request or branch changes.
 
 ### Breaking Changes
 
