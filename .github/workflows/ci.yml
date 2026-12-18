@@ -80,9 +80,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v5
 
-      # Only core is built. sense, mind, motion and skill are registered but have no
-      # CMakeLists.txt, so fetching them is wasted time. If one gains a top-level
-      # CMakeLists.txt and is added to the build, add its path to this command (D-142).
+      # Only core is built. sense, mind, motion, skill, sdk and sim are registration-only:
+      # none has a top-level CMakeLists.txt at its recorded commit, so fetching them is
+      # wasted time. If one gains a top-level CMakeLists.txt and is added to the build,
+      # add its path to this command (D-142).
       - name: Fetch the core submodule
         run: git submodule update --init --recursive -- core
 
@@ -134,9 +135,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v5
 
-      # Only core is built. sense, mind, motion and skill are registered but have no
-      # CMakeLists.txt, so fetching them is wasted time. If one gains a top-level
-      # CMakeLists.txt and is added to the build, add its path to this command (D-142).
+      # Only core is built. sense, mind, motion, skill, sdk and sim are registration-only:
+      # none has a top-level CMakeLists.txt at its recorded commit, so fetching them is
+      # wasted time. If one gains a top-level CMakeLists.txt and is added to the build,
+      # add its path to this command (D-142).
       - name: Fetch the core submodule
         run: git submodule update --init --recursive -- core
 

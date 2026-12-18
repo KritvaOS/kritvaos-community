@@ -61,6 +61,10 @@ architecture, hardware, verification, and breaking changes.
 - Established separation between architecture documentation,
   source implementation, project management, and CI/development
   infrastructure.
+- README marks each of the six gitlinks other than `core` (`sense`,
+  `mind`, `motion`, `skill`, `sdk`, `sim`) as registration-only: no
+  top-level `CMakeLists.txt` at the recorded commit, not fetched by
+  CI and not checked against a pin. The CI comments name all six.
 
 ### Architecture
 
@@ -139,7 +143,10 @@ None.
 
 ### Removed
 
-None.
+- Removed `.github/README.md`. GitHub showed it instead of the root
+  `README.md` as the repository landing page, and it described a
+  documentation and governance repository rather than this
+  integration repository. GitHub now shows the root `README.md`.
 
 ### Security
 
