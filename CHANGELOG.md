@@ -132,6 +132,14 @@ None.
   normalized installed versions rather than truncated command output.
 - Corrected Makefile profile invocation to use
   `TOOLCHAIN_PROFILE=<profile>`.
+- Corrected the README CI section: eight workflows, not six (adds
+  `progress-check` and the Sense-to-Motion harness), `readme-check`
+  is a required check, and the required-check list is now the one
+  read from the `protect-main` ruleset (also in README section 12
+  and AGENTS.md section 48). `scripts/check_readme_facts.py`, run by
+  `make check-readme` and the `readme-check` workflow, fails when the
+  workflow count or table drifts; `--live` compares the
+  required-check list with the ruleset.
 
 ### Removed
 

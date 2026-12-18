@@ -196,7 +196,7 @@ A run recorded in the evidence file is a fact about a commit, not acceptance. A 
 
 ## 11. Build, Test, Regression and Validation
 
-CI runs six workflows. `make check` is a local command and is not the same as CI.
+CI runs eight workflows. `make check` is a local command and is not the same as CI.
 
 | Workflow | Trigger | What it runs |
 |---|---|---|
@@ -204,17 +204,21 @@ CI runs six workflows. `make check` is a local command and is not the same as CI
 | `Source Header Check` | every push and pull request | `python3 scripts/lint/check_source_headers.py --mode tracked --strict` |
 | `Status Report Check` | every push and pull request | the status generator tests, `gen_status.py --check-facts` and the schema checksum |
 | `commit-message-check` | pull requests | the unit tests of both commit checkers, then `check_commit_messages.py` on the commits in the pull request (rejects session trailers and links) and `check_commit_format.py` on the same commits (the D-053 form; blocking since D-061) |
-| `readme-check` | pull requests; push to `main` | the README checker's unit tests, then `python3 scripts/check_readme.py README.md` (structure, metadata and local links only; not a required check yet, D-067) |
+| `readme-check` | pull requests; push to `main` | the README checker's unit tests, then `python3 scripts/check_readme.py README.md` (structure, metadata and local links only) and `python3 scripts/check_readme_facts.py README.md` (the workflow count and table in this section and the form of the required-check list) |
+| `progress-check` | pull requests; push to `main` | `python3 scripts/progress_report.py --check` (the progress view against its pinned snapshot; section 10) |
 | `secret-scan` | push; pull requests; manual dispatch | gitleaks |
+| `Sense-to-Motion harness` | pull requests; push to `main` | checks out kritva-sense and kritva-motion at their D-201 pins and runs `make test-sense-motion` (simulation only) |
 
-The planning record once said Release, ASan and UBSan results were local evidence only. KOS-CI-001 (Release, ASan and UBSan in CI) is now CLOSED (kritva-program gate record C011), and the `protect-main` ruleset requires those jobs (kritva-program D-143, an owner statement read back from the settings page and not independently verified). A CI run is a fact about a commit, not acceptance.
+The planning record once said Release, ASan and UBSan results were local evidence only. KOS-CI-001 (Release, ASan and UBSan in CI) is now CLOSED (kritva-program gate record C011), and the `protect-main` ruleset requires those jobs (kritva-program D-143; see the list below). A CI run is a fact about a commit, not acceptance.
+
+**Required checks.** The `protect-main` ruleset requires these status checks on `main` (read from the GitHub API on 2026-12-16): `source-header-check`, `status-report-check`, `secret-scan`, `commit-message-check`, `progress-check`, `readme-check`, `Build and Test (asan)`, `Build and Test (ubsan)`, `Toolchain Validation`, `Build and Test`, `Build and Test (release)`. It also requires Code Owner review and resolved review threads. `Sense-to-Motion harness` is not a required check. `python3 scripts/check_readme_facts.py --print-required-checks` regenerates this sentence from the API and `python3 scripts/check_readme_facts.py --live` fails when it differs from the ruleset; CI runs only the offline checks, so after a ruleset change this list is updated by hand from that command.
 
 | Command | Effect | Notes |
 |---|---|---|
 | `make help`, `make info`, `make docs`, `make tree`, `make environment`, `make status`, `make branch`, `make submodule-status`, `make git-hooks`, `make header-check-version` | read-only | information only |
 | `make header-check` | check | source-header lint |
 | `make check` | check | runs `header-check` only; it does not build or test |
-| `make check-readme` | check | structural check of this README only (metadata, topics, relative links, placeholders); a PASS does not show the content is accurate; not part of `make check` or CI |
+| `make check-readme` | check | structural check of this README (metadata, topics, relative links, placeholders) and the README facts check (workflow count and table, form of the required-check list); a PASS does not show the content is accurate; the same commands as the `readme-check` workflow; not part of `make check` |
 | `make pre-pr` | check | runs `make check` and `make status` |
 | `make preflight` | generate (writes `build/debug`) | the CI checks that run on this machine, locally: the header check (`make check`), the README check and its tests, the commit checker tests and the commit checks (including the DCO sign-off) over your branch commits, the progress report check, the status generator tests, the status facts check, the status schema check and the CMake debug build with CTest (`make build-test`, which needs `cmake` and the `core` submodule); lists every failure; run `git fetch origin` first; it does not run `secret-scan` or the toolchain validation and does not replace CI |
 | `make hooks-install`, `make preflight-hook-off` | modify | `hooks-install` makes `git push` run `make preflight` in this clone; `preflight-hook-off` turns that off (`git push --no-verify` skips it once) |
@@ -225,7 +229,7 @@ There is no `make build` or `make test`: build and test use the CMake presets sh
 
 ## 12. Git Workflow and Review
 
-Controlling statement: [AGENTS.md](AGENTS.md), section 48, "Program Governance Rules" gives the D-053 form: `type(scope): summary` with one `Task:` or `Tasks:` footer, small logical commits and a merge-commit merge. [CONTRIBUTING.md](CONTRIBUTING.md) section 20 gives the same rule (D-062). The owner adopted the Kritva commit standard in this repository (D-061, the community part of PD-019): the `commit-message-check` workflow runs `scripts/security/check_commit_format.py` on every commit in a pull request, together with the `Claude-Session:` trailer and session-link check. Work on a branch and open a pull request; do not push to `main`, force-push a shared branch or rewrite history without the owner's explicit approval. `main` is protected by a ruleset that requires `secret-scan`, `commit-message-check` and Code Owner review (owner statement, D-040; not independently verified); with one owner the PR author cannot self-approve, so use the owner bypass or a second reviewer. Submodule changes are committed in the submodule's own repository, and this repository's pointer is not changed unless explicitly requested.
+Controlling statement: [AGENTS.md](AGENTS.md), section 48, "Program Governance Rules" gives the D-053 form: `type(scope): summary` with one `Task:` or `Tasks:` footer, small logical commits and a merge-commit merge. [CONTRIBUTING.md](CONTRIBUTING.md) section 20 gives the same rule (D-062). The owner adopted the Kritva commit standard in this repository (D-061, the community part of PD-019): the `commit-message-check` workflow runs `scripts/security/check_commit_format.py` on every commit in a pull request, together with the `Claude-Session:` trailer and session-link check. Work on a branch and open a pull request; do not push to `main`, force-push a shared branch or rewrite history without the owner's explicit approval. `main` is protected by the `protect-main` ruleset, which requires the status checks listed in section 11 and Code Owner review (D-040, D-143); with one owner the PR author cannot self-approve, so use the owner bypass or a second reviewer. Submodule changes are committed in the submodule's own repository, and this repository's pointer is not changed unless explicitly requested.
 
 ## 13. Safety and Security
 
