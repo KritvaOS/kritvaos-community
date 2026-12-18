@@ -217,6 +217,7 @@ The planning record once said Release, ASan and UBSan results were local evidenc
 |---|---|---|
 | `make help`, `make info`, `make docs`, `make tree`, `make environment`, `make status`, `make branch`, `make submodule-status`, `make git-hooks`, `make header-check-version` | read-only | information only |
 | `make header-check` | check | source-header lint |
+| `make format-check` | check | clang-format 18 ratchet: no tracked C/C++ file may need more formatting changes than [config/clang_format_baseline.json](config/clang_format_baseline.json) allows, and a new file must be formatted; `scripts/lint/check_format.py --update-baseline` lowers entries after reformatting and never raises one; needs clang-format 18 (the development container has it) |
 | `make check` | check | runs `header-check` only; it does not build or test |
 | `make check-readme` | check | structural check of this README (metadata, topics, relative links, placeholders) and the README facts check (workflow count and table, form of the required-check list); a PASS does not show the content is accurate; the same commands as the `readme-check` workflow; not part of `make check` |
 | `make pre-pr` | check | runs `make check` and `make status` |

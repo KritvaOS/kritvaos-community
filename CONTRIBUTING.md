@@ -156,7 +156,7 @@ Follow the standards of the affected repository.
 For C++:
 
 - C++20 unless otherwise specified;
-- repository `.clang-format`;
+- repository `.clang-format` (`make format-check`: a new file must be formatted, and no file may get worse than its entry in `config/clang_format_baseline.json`);
 - clear ownership and lifetime semantics;
 - explicit interfaces;
 - warnings treated seriously;

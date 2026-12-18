@@ -123,6 +123,15 @@ architecture, hardware, verification, and breaking changes.
   workflow and `make preflight` run
   `scripts/security/check_conflict_markers.py` over the files a
   pull request or branch changes.
+- Added a clang-format 18 ratchet: `scripts/lint/check_format.py`
+  counts the formatting changes clang-format would make to each
+  tracked C/C++ file and fails when a file exceeds its entry in
+  `config/clang_format_baseline.json` (147 files, 8101 changes on
+  16-12-2026; new files are allowed none). The Build and Test CI job
+  and `make format-check` (part of `make preflight`) run it.
+  `.clang-format` now parses with clang-format 18
+  (`AllowShortLoopsOnASingleLine` takes `false`, not `Never`); until
+  then no clang-format 18 run could read it.
 - Pinned every GitHub Actions `uses:` to a full commit SHA with the
   tag as a comment (`actions/checkout@<sha> # v5.1.0`,
   `actions/setup-python@<sha> # v6.3.0`; 16 references in 7

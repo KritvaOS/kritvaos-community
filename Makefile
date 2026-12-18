@@ -353,6 +353,14 @@ preflight-hook-off: ## Turn off the pre-push preflight in this clone (CI still r
 	git config kritva.preflightOnPush false
 	@echo "[hooks] pre-push preflight is OFF for this clone."
 
+##@ Format check
+.PHONY: format-check
+format-check: ## clang-format ratchet over the tracked C/C++ files: no file may exceed config/clang_format_baseline.json (needs clang-format 18)
+	@$(PYTHON) -m unittest discover -s tests/format_check
+	@$(PYTHON) $(SCRIPT_DIR)/lint/check_format.py
+
+PREFLIGHT_STEPS += format-check
+
 ##@ Gates (unimplemented gates exit 3)
 define not_implemented
 	@echo "NOT_IMPLEMENTED: $(1) has no tests yet; this is not a pass"; exit 3
