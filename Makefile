@@ -278,10 +278,10 @@ pre-pr: check status ## Run checks and show repository status
 # fetches or installs anything. Not mirrored: secret-scan (gitleaks), the toolchain validation (it runs in the development container) and the matrix variants.
 # PREFLIGHT_BASE is the branch the commits are compared with; run "git fetch origin" first.
 # PREFLIGHT_SKIP_BUILD=1 leaves out the build and test step (the pre-push hook does this for pushes that change no code).
-.PHONY: preflight preflight-commits conflict-markers readme-test commit-tests progress-check status-tests status-facts-check status-schema-check build-test hooks-install preflight-hook-on preflight-hook-off
+.PHONY: preflight preflight-commits conflict-markers action-pins readme-test commit-tests progress-check status-tests status-facts-check status-schema-check build-test hooks-install preflight-hook-on preflight-hook-off
 
 PREFLIGHT_BASE ?= origin/main
-PREFLIGHT_STEPS := check check-readme readme-test commit-tests preflight-commits conflict-markers progress-check status-tests status-facts-check status-schema-check build-test
+PREFLIGHT_STEPS := check check-readme readme-test commit-tests preflight-commits conflict-markers action-pins progress-check status-tests status-facts-check status-schema-check build-test
 
 preflight: ## Run the CI checks locally and report every failure (PREFLIGHT_BASE=origin/main)
 	@fail=""; \
@@ -307,6 +307,10 @@ preflight-commits: ## Check the commits since PREFLIGHT_BASE: message rules, com
 conflict-markers: ## Check the files changed since PREFLIGHT_BASE for merge-conflict markers (same as the commit-message-check workflow)
 	@git rev-parse --verify --quiet "$(PREFLIGHT_BASE)^{commit}" >/dev/null || { echo "[conflict-markers] $(PREFLIGHT_BASE) not found. Run: git fetch origin"; exit 2; }
 	@git diff --name-only --diff-filter=AMR -z "$(PREFLIGHT_BASE)...HEAD" | xargs -0 -r $(PYTHON) scripts/security/check_conflict_markers.py
+
+action-pins: ## Test the action-pin checker, then check that every GitHub Actions uses: is pinned to a commit SHA (same as the commit-message-check workflow)
+	@$(PYTHON) scripts/security/test_check_action_pins.py
+	@$(PYTHON) scripts/security/check_action_pins.py .github
 
 commit-tests: ## Run the commit checker and conflict-marker checker unit tests (same as the commit-message-check workflow)
 	@$(PYTHON) -m unittest discover -s tests/commit_message_check

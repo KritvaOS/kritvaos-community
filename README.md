@@ -203,7 +203,7 @@ CI runs six workflows. `make check` is a local command and is not the same as CI
 | `KritvaOS CI` (`ci.yml`) | push and pull request on `main`, `master`, `develop` | Toolchain validation in the development container; a Debug build and `ctest`; a matrix of the `release`, `asan` and `ubsan` presets (build and `ctest`); the source-header check |
 | `Source Header Check` | every push and pull request | `python3 scripts/lint/check_source_headers.py --mode tracked --strict` |
 | `Status Report Check` | every push and pull request | the status generator tests, `gen_status.py --check-facts` and the schema checksum |
-| `commit-message-check` | pull requests | the unit tests of both commit checkers, then `check_commit_messages.py` on the commits in the pull request (rejects session trailers and links) and `check_commit_format.py` on the same commits (the D-053 form; blocking since D-061) |
+| `commit-message-check` | pull requests | the unit tests of both commit checkers, then `check_commit_messages.py` on the commits in the pull request (rejects session trailers and links) and `check_commit_format.py` on the same commits (the D-053 form; blocking since D-061); `check_action_pins.py` and its self-test over `.github` (fails on any `uses:` not pinned to a full commit SHA with a version comment) |
 | `readme-check` | pull requests; push to `main` | the README checker's unit tests, then `python3 scripts/check_readme.py README.md` (structure, metadata and local links only; not a required check yet, D-067) |
 | `secret-scan` | push; pull requests; manual dispatch | gitleaks |
 
