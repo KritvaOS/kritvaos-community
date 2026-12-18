@@ -80,9 +80,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
-      # Only core is built. sense, mind, motion and skill are registered but have no
-      # CMakeLists.txt, so fetching them is wasted time. If one gains a top-level
-      # CMakeLists.txt and is added to the build, add its path to this command (D-142).
+      # Only core is built. sense, mind, motion, skill, sdk and sim are registration-only:
+      # none has a top-level CMakeLists.txt at its recorded commit, so fetching them is
+      # wasted time. If one gains a top-level CMakeLists.txt and is added to the build,
+      # add its path to this command (D-142).
       - name: Fetch the core submodule
         run: git submodule update --init --recursive -- core
 
@@ -117,6 +118,9 @@ jobs:
             kritvaos-dev:0.1 \
             ctest --test-dir build/debug --output-on-failure
 
+      - name: Makefile gate targets (tests/make_targets)
+        run: python3 -m unittest discover -s tests/make_targets -v
+
       - name: Source header check
         run: python3 scripts/lint/check_source_headers.py --mode tracked --strict
 
@@ -134,9 +138,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
-      # Only core is built. sense, mind, motion and skill are registered but have no
-      # CMakeLists.txt, so fetching them is wasted time. If one gains a top-level
-      # CMakeLists.txt and is added to the build, add its path to this command (D-142).
+      # Only core is built. sense, mind, motion, skill, sdk and sim are registration-only:
+      # none has a top-level CMakeLists.txt at its recorded commit, so fetching them is
+      # wasted time. If one gains a top-level CMakeLists.txt and is added to the build,
+      # add its path to this command (D-142).
       - name: Fetch the core submodule
         run: git submodule update --init --recursive -- core
 

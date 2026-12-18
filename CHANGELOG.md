@@ -32,6 +32,12 @@ architecture, hardware, verification, and breaking changes.
   `scripts/check_toolchain.py`.
 - Added Makefile targets for toolchain validation and CI execution.
 - Added CI toolchain profile for reproducible validation.
+- The Makefile gate targets `lint`, `test-unit`, `test-integration`,
+  `test` and `docs-check` now run the existing checks (header check,
+  CTest through the Debug preset, the Python tool tests, the
+  Sense-to-Motion harness, the README check) instead of exiting 3;
+  `make build` is new. `test-regression` and `acceptance` still exit
+  3. `tests/make_targets` checks this in CI and `make preflight`.
 
 #### Toolchain Profiles
 
@@ -61,6 +67,10 @@ architecture, hardware, verification, and breaking changes.
 - Established separation between architecture documentation,
   source implementation, project management, and CI/development
   infrastructure.
+- README marks each of the six gitlinks other than `core` (`sense`,
+  `mind`, `motion`, `skill`, `sdk`, `sim`) as registration-only: no
+  top-level `CMakeLists.txt` at the recorded commit, not fetched by
+  CI and not checked against a pin. The CI comments name all six.
 
 ### Architecture
 
@@ -134,10 +144,21 @@ None.
   normalized installed versions rather than truncated command output.
 - Corrected Makefile profile invocation to use
   `TOOLCHAIN_PROFILE=<profile>`.
+- Corrected the README CI section: eight workflows, not six (adds
+  `progress-check` and the Sense-to-Motion harness), `readme-check`
+  is a required check, and the required-check list is now the one
+  read from the `protect-main` ruleset (also in README section 12
+  and AGENTS.md section 48). `scripts/check_readme_facts.py`, run by
+  `make check-readme` and the `readme-check` workflow, fails when the
+  workflow count or table drifts; `--live` compares the
+  required-check list with the ruleset.
 
 ### Removed
 
-None.
+- Removed `.github/README.md`. GitHub showed it instead of the root
+  `README.md` as the repository landing page, and it described a
+  documentation and governance repository rather than this
+  integration repository. GitHub now shows the root `README.md`.
 
 ### Security
 
