@@ -34,7 +34,22 @@ ARG UBUNTU_SNAPSHOT=20261216T000000Z
 # Prevent interactive prompts during package installation. A dated Ubuntu
 # snapshot keeps package indexes and archives immutable and consistent; the
 # retry loop remains as protection against transient transport failures.
+# The snapshot service is HTTPS only and the base image has no CA certificates,
+# so ca-certificates is installed from the normal archive before the snapshot
+# is switched on; without it apt cannot verify snapshot.ubuntu.com.
 RUN set -eu; \
+    bootstrapped=0; \
+    for attempt in 1 2 3; do \
+        echo "CA certificate bootstrap attempt ${attempt}/3"; \
+        rm -rf /var/lib/apt/lists/*; \
+        if apt-get -o Acquire::Retries=3 update && \
+           apt-get -o Acquire::Retries=3 install -y --no-install-recommends ca-certificates; then \
+            bootstrapped=1; \
+            break; \
+        fi; \
+        if [ "${attempt}" -lt 3 ]; then sleep 10; fi; \
+    done; \
+    test "${bootstrapped}" -eq 1; \
     sed -i "/^Suites:/a Snapshot: ${UBUNTU_SNAPSHOT}" /etc/apt/sources.list.d/ubuntu.sources; \
     installed=0; \
     for attempt in 1 2 3; do \
