@@ -123,6 +123,12 @@ architecture, hardware, verification, and breaking changes.
   workflow and `make preflight` run
   `scripts/security/check_conflict_markers.py` over the files a
   pull request or branch changes.
+- Pinned every GitHub Actions `uses:` to a full commit SHA with the
+  tag as a comment (`actions/checkout@<sha> # v5.1.0`,
+  `actions/setup-python@<sha> # v6.3.0`; 16 references in 7
+  workflows). The `commit-message-check` workflow and
+  `make preflight` run `scripts/security/check_action_pins.py`,
+  which fails on any new tag- or branch-pinned `uses:` (KCI-X-15).
 
 ### Breaking Changes
 
