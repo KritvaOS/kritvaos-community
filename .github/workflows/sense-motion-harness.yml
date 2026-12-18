@@ -31,12 +31,12 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
       # The pins are D-201: Sense v0.2.0 and the Motion v0.1.0 preview tag (D-190). They are checked again by the
       # harness itself (tests/python/sense_motion/pins.py), so a mismatch here fails the job.
       - name: Check out kritva-sense at its pin
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           repository: KritvaOS/kritva-sense
           ref: 543f5743d6ffd8fa1ed1ee5fdbf8295ae6a69a77
@@ -44,14 +44,14 @@ jobs:
           persist-credentials: false
 
       - name: Check out kritva-motion at its pin
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           repository: KritvaOS/kritva-motion
           ref: 4e072fd085d60cee6ef9361a64cbc716fa709db9
           path: _pinned/motion
           persist-credentials: false
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: "3.12"
 

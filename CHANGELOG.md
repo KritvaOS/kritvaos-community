@@ -32,6 +32,12 @@ architecture, hardware, verification, and breaking changes.
   `scripts/check_toolchain.py`.
 - Added Makefile targets for toolchain validation and CI execution.
 - Added CI toolchain profile for reproducible validation.
+- The Makefile gate targets `lint`, `test-unit`, `test-integration`,
+  `test` and `docs-check` now run the existing checks (header check,
+  CTest through the Debug preset, the Python tool tests, the
+  Sense-to-Motion harness, the README check) instead of exiting 3;
+  `make build` is new. `test-regression` and `acceptance` still exit
+  3. `tests/make_targets` checks this in CI and `make preflight`.
 
 #### Toolchain Profiles
 
@@ -61,6 +67,10 @@ architecture, hardware, verification, and breaking changes.
 - Established separation between architecture documentation,
   source implementation, project management, and CI/development
   infrastructure.
+- README marks each of the six gitlinks other than `core` (`sense`,
+  `mind`, `motion`, `skill`, `sdk`, `sim`) as registration-only: no
+  top-level `CMakeLists.txt` at the recorded commit, not fetched by
+  CI and not checked against a pin. The CI comments name all six.
 
 ### Architecture
 
@@ -122,6 +132,12 @@ architecture, hardware, verification, and breaking changes.
   `.clang-format` now parses with clang-format 18
   (`AllowShortLoopsOnASingleLine` takes `false`, not `Never`); until
   then no clang-format 18 run could read it.
+- Pinned every GitHub Actions `uses:` to a full commit SHA with the
+  tag as a comment (`actions/checkout@<sha> # v5.1.0`,
+  `actions/setup-python@<sha> # v6.3.0`; 16 references in 7
+  workflows). The `commit-message-check` workflow and
+  `make preflight` run `scripts/security/check_action_pins.py`,
+  which fails on any new tag- or branch-pinned `uses:` (KCI-X-15).
 
 ### Breaking Changes
 
@@ -133,14 +149,31 @@ None.
 
 ### Fixed
 
+- `scripts/progress_report.py` is again a byte-identical copy of
+  the kritva-program template (kritva-program PR #314): the stale
+  limit is the program's documented 60 days (D-165) instead of 14,
+  and `make progress-check` and the `progress-check` workflow now
+  fail instead of warning when `status/program_snapshot.json` is
+  more than 60 days old or its `generated_at` cannot be read.
 - Improved tool version detection so Clang-family tools report
   normalized installed versions rather than truncated command output.
 - Corrected Makefile profile invocation to use
   `TOOLCHAIN_PROFILE=<profile>`.
+- Corrected the README CI section: eight workflows, not six (adds
+  `progress-check` and the Sense-to-Motion harness), `readme-check`
+  is a required check, and the required-check list is now the one
+  read from the `protect-main` ruleset (also in README section 12
+  and AGENTS.md section 48). `scripts/check_readme_facts.py`, run by
+  `make check-readme` and the `readme-check` workflow, fails when the
+  workflow count or table drifts; `--live` compares the
+  required-check list with the ruleset.
 
 ### Removed
 
-None.
+- Removed `.github/README.md`. GitHub showed it instead of the root
+  `README.md` as the repository landing page, and it described a
+  documentation and governance repository rather than this
+  integration repository. GitHub now shows the root `README.md`.
 
 ### Security
 
