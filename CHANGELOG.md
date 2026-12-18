@@ -135,7 +135,10 @@ None.
 
 ### Removed
 
-None.
+- Removed `.github/README.md`. GitHub showed it instead of the root
+  `README.md` as the repository landing page, and it described a
+  documentation and governance repository rather than this
+  integration repository. GitHub now shows the root `README.md`.
 
 ### Security
 
