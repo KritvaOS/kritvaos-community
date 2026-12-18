@@ -91,8 +91,9 @@ header-check: ## Validate KritvaOS source headers
 
 .PHONY: check-readme
 
-check-readme: ## Structural check of README.md against the Kritva README standard
+check-readme: ## Structural check of README.md against the Kritva README standard, then the README facts check
 	$(PYTHON) $(SCRIPT_DIR)/check_readme.py README.md
+	$(PYTHON) $(SCRIPT_DIR)/check_readme_facts.py README.md
 
 #------------------------------------------------------------------------------
 # Test Source Header Checker
