@@ -140,6 +140,12 @@ None.
 
 ### Fixed
 
+- `scripts/progress_report.py` is again a byte-identical copy of
+  the kritva-program template (kritva-program PR #314): the stale
+  limit is the program's documented 60 days (D-165) instead of 14,
+  and `make progress-check` and the `progress-check` workflow now
+  fail instead of warning when `status/program_snapshot.json` is
+  more than 60 days old or its `generated_at` cannot be read.
 - Improved tool version detection so Clang-family tools report
   normalized installed versions rather than truncated command output.
 - Corrected Makefile profile invocation to use
