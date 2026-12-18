@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # File        : readme-check.yml
-# Description : GitHub Actions check of README.md against the Kritva README standard
+# Description : GitHub Actions check of README.md against the Kritva README standard and its CI facts
 #
 # Component   : Infrastructure
 # Module      : Repository Security Controls
@@ -31,11 +31,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: "3.12"
       - name: Test the README checker
         run: python3 -m unittest discover -s tests/readme_check -v
       - name: Check README.md against the Kritva README standard
         run: python3 scripts/check_readme.py README.md
+      - name: Check the README workflow count, workflow table and required-check list
+        run: python3 scripts/check_readme_facts.py README.md
