@@ -353,37 +353,67 @@ define not_implemented
 	@echo "NOT_IMPLEMENTED: $(1) has no tests yet; this is not a pass"; exit 3
 endef
 
+# CTest selections. Every test that tests/CMakeLists.txt defines matches exactly one of the two patterns
+# (tests/make_targets checks this). Core's own tests (kritva_core_*) run only in `make test` and build-test.
+UNIT_TESTS := _(unit|hygiene|consistency)$$
+INTEGRATION_TESTS := _(integration|system|sanity)$$
+CTEST_DEBUG := ctest --test-dir build/debug --output-on-failure --no-tests=error -E '^kritva_core_'
+TEST_STEPS := build-test readme-test commit-tests status-tests make-targets-test test-sense-motion
+
+.PHONY: build print-%
+build: ## Configure with the Debug preset and build (needs cmake and the core submodule: make submodules)
+	@test -f core/CMakeLists.txt || { echo "[build] The core submodule is not checked out. Run: make submodules"; exit 1; }
+	cmake --preset debug
+	cmake --build build/debug
+
+print-%:
+	@echo '$($*)'
+
 .PHONY: lint
-lint: ## Static analysis and lint (NOT_IMPLEMENTED: exits 3)
-	$(call not_implemented,lint)
+lint: ## Source-header lint (the header-check target); no C++ static analysis (clang-tidy) runs yet
+	$(PYTHON) $(HEADER_CHECKER) --mode tracked --strict
 
 .PHONY: test-unit
-test-unit: ## Unit tests (NOT_IMPLEMENTED: exits 3)
-	$(call not_implemented,test-unit)
+test-unit: build ## Unit tests: this repository's CTest tests named *_unit, *_hygiene or *_consistency, then the unit tests of its Python tools
+	$(CTEST_DEBUG) -R '$(UNIT_TESTS)'
+	@$(MAKE) --no-print-directory readme-test commit-tests status-tests make-targets-test
 
 .PHONY: test-integration
-test-integration: ## Integration tests (NOT_IMPLEMENTED: exits 3)
-	$(call not_implemented,test-integration)
+test-integration: build ## Integration tests: this repository's CTest tests named *_integration, *_system or *_sanity
+	$(CTEST_DEBUG) -R '$(INTEGRATION_TESTS)'
 
 .PHONY: test-regression
-test-regression: ## Regression tests (NOT_IMPLEMENTED: exits 3)
+test-regression: ## Regression tests (NOT_IMPLEMENTED: exits 3; no regression inventory or golden data exist here)
 	$(call not_implemented,test-regression)
 
 .PHONY: test-sense-motion
 test-sense-motion: ## Sense-to-Motion simulation harness (set KRITVA_SENSE_DIR and KRITVA_MOTION_DIR to the pinned checkouts)
 	python3 -m unittest discover -s tests/python/sense_motion -p 'test_*.py' -v
 
+.PHONY: make-targets-test
+make-targets-test: ## Check that the gate targets run real checks or exit 3 (tests/make_targets)
+	@$(PYTHON) -m unittest discover -s tests/make_targets
+
 .PHONY: test
-test: ## All tests (NOT_IMPLEMENTED: exits 3)
-	$(call not_implemented,test)
+test: ## All tests: the whole CTest suite (Core and this repository), the Python tool tests and the Sense-to-Motion harness; reports each and fails if any fails (the harness needs KRITVA_SENSE_DIR and KRITVA_MOTION_DIR)
+	@fail=""; \
+	for step in $(TEST_STEPS); do \
+	  echo ""; echo "[test] >>> $$step"; \
+	  if $(MAKE) --no-print-directory $$step; then :; else fail="$$fail $$step"; fi; \
+	done; \
+	echo ""; \
+	if [ -n "$$fail" ]; then echo "[test] FAILED:$$fail"; exit 1; fi; \
+	echo "[test] All test steps passed."
 
 .PHONY: acceptance
-acceptance: ## Acceptance gate (NOT_IMPLEMENTED: exits 3)
+acceptance: ## Acceptance gate (NOT_IMPLEMENTED: exits 3; acceptance is decided in kritva-program, no automated criteria run here)
 	$(call not_implemented,acceptance)
 
 .PHONY: docs-check
-docs-check: ## Documentation link and structure check (NOT_IMPLEMENTED: exits 3)
-	$(call not_implemented,docs-check)
+docs-check: ## README structure and relative links (the check-readme target); other Markdown files are not checked
+	@$(MAKE) --no-print-directory check-readme
+
+PREFLIGHT_STEPS += make-targets-test
 
 ##@ Git
 .PHONY: git_sync

@@ -32,6 +32,12 @@ architecture, hardware, verification, and breaking changes.
   `scripts/check_toolchain.py`.
 - Added Makefile targets for toolchain validation and CI execution.
 - Added CI toolchain profile for reproducible validation.
+- The Makefile gate targets `lint`, `test-unit`, `test-integration`,
+  `test` and `docs-check` now run the existing checks (header check,
+  CTest through the Debug preset, the Python tool tests, the
+  Sense-to-Motion harness, the README check) instead of exiting 3;
+  `make build` is new. `test-regression` and `acceptance` still exit
+  3. `tests/make_targets` checks this in CI and `make preflight`.
 
 #### Toolchain Profiles
 

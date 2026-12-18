@@ -117,6 +117,9 @@ jobs:
             kritvaos-dev:0.1 \
             ctest --test-dir build/debug --output-on-failure
 
+      - name: Makefile gate targets (tests/make_targets)
+        run: python3 -m unittest discover -s tests/make_targets -v
+
       - name: Source header check
         run: python3 scripts/lint/check_source_headers.py --mode tracked --strict
 
