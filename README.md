@@ -123,7 +123,7 @@ Labels: INPUT is edited by hand and read by a tool or review; GENERATED is writt
 | Docker or a dev container | The CI environment | [.devcontainer/Dockerfile](.devcontainer/Dockerfile) | `docker --version` |
 | GNU make | Convenience wrapper | any | `make --version` |
 
-The toolchain definition is [toolchain/VERSIONS.yaml](toolchain/VERSIONS.yaml); `python3 scripts/check_toolchain.py --profile ci --strict` checks an environment against it. Development follows [AGENTS.md](AGENTS.md): read the architecture and requirements first, keep to the owning repository's boundaries, and do not change the Core pointer unless explicitly asked.
+The toolchain definition is [toolchain/VERSIONS.yaml](toolchain/VERSIONS.yaml); the CI toolchain baseline is in [integration/manifest.json](integration/manifest.json), with what cannot be pinned exactly in [integration/TOOLCHAIN_EXCEPTIONS.md](integration/TOOLCHAIN_EXCEPTIONS.md) (D-235); `python3 scripts/check_toolchain.py --profile ci --strict` checks an environment against it. Development follows [AGENTS.md](AGENTS.md): read the architecture and requirements first, keep to the owning repository's boundaries, and do not change the Core pointer unless explicitly asked.
 
 ```bash
 git clone --recurse-submodules https://github.com/KritvaOS/kritvaos-community   # modify: creates a local working copy

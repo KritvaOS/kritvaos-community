@@ -68,14 +68,64 @@
   ],
   "registration_only_note": "Registration-only gitlinks are not part of the approved integration set and are not built or tested here. They are not aligned or upgraded merely to reduce their distance from main; one joins the integration set only through an approved integration slice. The sense and motion gitlinks are registration-only: the approved Sense and Motion pins are the integration_set entries above.",
   "toolchain_baseline": {
-    "_note": "The toolchain as CI uses it on 2026-12-19. Entries marked exact false are known gaps, recorded here rather than claimed immutable.",
-    "python": {"version": "3.12", "exact": false, "source": ".github/workflows (actions/setup-python python-version)"},
-    "runners": {"labels": ["ubuntu-24.04", "ubuntu-latest"], "exact": false, "source": ".github/workflows (runs-on)"},
-    "devcontainer_image": {"image": "ubuntu:24.04", "digest": null, "exact": false, "apt_snapshot": "20261216T000000Z", "source": ".devcontainer/Dockerfile"},
-    "cmake": {"minimum": "3.24.0", "recommended": "3.28.x", "source": "toolchain/VERSIONS.yaml"},
-    "ninja": {"minimum": "1.11.0", "recommended": "1.11.x", "source": "toolchain/VERSIONS.yaml"},
-    "clang": {"minimum": "18.0.0", "recommended": "18.x", "source": "toolchain/VERSIONS.yaml"},
-    "clang_format": {"minimum": "18.0.0", "recommended": "18.x", "source": "toolchain/VERSIONS.yaml"},
-    "jsonschema": {"version": "4.26.0", "exact": true, "hashes": false, "source": ".github/workflows (pip install)"}
+    "_note": "The toolchain as CI uses it once the D-235 pinning pull requests merge (see integration/TOOLCHAIN_EXCEPTIONS.md, which lists them). Entries marked exact false are recorded exceptions, not claims of immutability.",
+    "python": {
+      "version": "3.12.16",
+      "exact": true,
+      "also": [
+        "3.13.18 (kritva-sdk package-build matrix)"
+      ],
+      "source": ".github/workflows (actions/setup-python python-version)",
+      "exception": "TX-01"
+    },
+    "runners": {
+      "labels": [
+        "ubuntu-24.04",
+        "ubuntu-26.04"
+      ],
+      "exact": false,
+      "source": ".github/workflows (runs-on)",
+      "exception": "TX-02"
+    },
+    "devcontainer_image": {
+      "image": "ubuntu:24.04",
+      "digest": "sha256:b70dd3c4c01054b2d52f59986b17a9b070612a0a8eee1bc8a8dde885bd120e18",
+      "exact": true,
+      "apt_snapshot": "20261216T000000Z",
+      "source": ".devcontainer/Dockerfile"
+    },
+    "cmake": {
+      "minimum": "3.24.0",
+      "recommended": "3.28.x",
+      "source": "toolchain/VERSIONS.yaml"
+    },
+    "ninja": {
+      "minimum": "1.11.0",
+      "recommended": "1.11.x",
+      "source": "toolchain/VERSIONS.yaml"
+    },
+    "clang": {
+      "minimum": "18.0.0",
+      "recommended": "18.x",
+      "source": "toolchain/VERSIONS.yaml"
+    },
+    "clang_format": {
+      "minimum": "18.0.0",
+      "recommended": "18.x",
+      "source": "toolchain/VERSIONS.yaml"
+    },
+    "python_packages": {
+      "jsonschema": "4.26.0",
+      "rpds-py": "2026.9.1",
+      "exact": true,
+      "hashes": true,
+      "source": "hash-pinned requirements files installed with --require-hashes (TOOLCHAIN_EXCEPTIONS.md lists them)"
+    },
+    "gitleaks": {
+      "version": "8.18.4",
+      "sha256": "ba6dbb656933921c775ee5a2d1c13a91046e7952e9d919f9bac4cec61d628e7d",
+      "exact": true,
+      "source": ".github/workflows/secret-scan.yml"
+    }
   }
 }
