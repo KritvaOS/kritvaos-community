@@ -279,10 +279,10 @@ pre-pr: check status ## Run checks and show repository status
 # fetches or installs anything. Not mirrored: secret-scan (gitleaks), the toolchain validation (it runs in the development container) and the matrix variants.
 # PREFLIGHT_BASE is the branch the commits are compared with; run "git fetch origin" first.
 # PREFLIGHT_SKIP_BUILD=1 leaves out the build and test step (the pre-push hook does this for pushes that change no code).
-.PHONY: preflight preflight-commits conflict-markers action-pins readme-test commit-tests progress-check status-tests status-facts-check status-schema-check build-test hooks-install preflight-hook-on preflight-hook-off
+.PHONY: preflight preflight-commits conflict-markers action-pins readme-test commit-tests progress-check integration-manifest-check integration-manifest-test status-tests status-facts-check status-schema-check build-test hooks-install preflight-hook-on preflight-hook-off
 
 PREFLIGHT_BASE ?= origin/main
-PREFLIGHT_STEPS := check check-readme readme-test commit-tests preflight-commits conflict-markers action-pins progress-check status-tests status-facts-check status-schema-check build-test
+PREFLIGHT_STEPS := check check-readme readme-test commit-tests preflight-commits conflict-markers action-pins progress-check status-tests status-facts-check status-schema-check integration-manifest-test integration-manifest-check build-test
 
 preflight: ## Run the CI checks locally and report every failure (PREFLIGHT_BASE=origin/main)
 	@fail=""; \
@@ -322,6 +322,12 @@ readme-test: ## Run the README checker unit tests (same as the readme-check work
 
 progress-check: ## Check the progress report against its snapshot (same as the progress-check workflow)
 	@$(PYTHON) scripts/progress_report.py --check
+
+integration-manifest-check: ## Report-only check of the gitlinks and harness pins against integration/manifest.json (D-235); lists discrepancies and exits 0
+	@$(PYTHON) scripts/check_integration_manifest.py
+
+integration-manifest-test: ## Run the integration manifest checker tests (same as the integration-manifest workflow)
+	@$(PYTHON) -m unittest discover -s tests/python/integration_manifest -p 'test_*.py'
 
 status-tests: ## Run the status generator tests (same as the status-report workflow)
 	@$(PYTHON) -m unittest scripts/test_gen_status.py
@@ -371,7 +377,7 @@ endef
 UNIT_TESTS := _(unit|hygiene|consistency)$$
 INTEGRATION_TESTS := _(integration|system|sanity)$$
 CTEST_DEBUG := ctest --test-dir build/debug --output-on-failure --no-tests=error -E '^kritva_core_'
-TEST_STEPS := build-test readme-test commit-tests status-tests make-targets-test test-sense-motion
+TEST_STEPS := build-test readme-test commit-tests status-tests make-targets-test integration-manifest-test test-sense-motion
 
 .PHONY: build print-%
 build: ## Configure with the Debug preset and build (needs cmake and the core submodule: make submodules)
@@ -389,7 +395,7 @@ lint: ## Source-header lint (the header-check target); no C++ static analysis (c
 .PHONY: test-unit
 test-unit: build ## Unit tests: this repository's CTest tests named *_unit, *_hygiene or *_consistency, then the unit tests of its Python tools
 	$(CTEST_DEBUG) -R '$(UNIT_TESTS)'
-	@$(MAKE) --no-print-directory readme-test commit-tests status-tests make-targets-test
+	@$(MAKE) --no-print-directory readme-test commit-tests status-tests make-targets-test integration-manifest-test
 
 .PHONY: test-integration
 test-integration: build ## Integration tests: this repository's CTest tests named *_integration, *_system or *_sanity
