@@ -31,7 +31,7 @@ engine. Python standard library only; it is outside CMake and does not change th
 | kritva-sense | v0.2.0 | `543f5743d6ffd8fa1ed1ee5fdbf8295ae6a69a77` |
 | kritva-motion | v0.1.0 preview tag (D-190) | `4e072fd085d60cee6ef9361a64cbc716fa709db9` |
 
-The submodule pointers of this repository are not used and are not changed. The harness runs against the
+Since kritva-program D-235 these pins are read from the integration set in [integration/manifest.json](../../../integration/manifest.json), which is authoritative; the table repeats them for reading, and `scripts/check_integration_manifest.py` reports any disagreement. The submodule pointers of this repository are not used and are not changed (the sense and motion gitlinks are registration-only in the manifest). The harness runs against the
 checkouts named by `KRITVA_SENSE_DIR` and `KRITVA_MOTION_DIR` and fails if either is not at its pinned SHA.
 It also imports Motion test helpers, so a different Motion revision is not a supported way to run it.
 
