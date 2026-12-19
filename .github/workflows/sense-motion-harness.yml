@@ -33,13 +33,20 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
-      # The pins are D-201: Sense v0.2.0 and the Motion v0.1.0 preview tag (D-190). They are checked again by the
-      # harness itself (tests/python/sense_motion/pins.py), so a mismatch here fails the job.
+      # The pins are D-201: Sense v0.2.0 and the Motion v0.1.0 preview tag (D-190). Since D-235 they are read from
+      # the integration set in integration/manifest.json, and they are checked again by the harness itself
+      # (tests/python/sense_motion/pins.py), so a mismatch fails the job.
+      - name: Read the pins from the integration manifest
+        id: pins
+        run: |
+          echo "sense=$(python3 scripts/check_integration_manifest.py --print-pin sense)" >> "$GITHUB_OUTPUT"
+          echo "motion=$(python3 scripts/check_integration_manifest.py --print-pin motion)" >> "$GITHUB_OUTPUT"
+
       - name: Check out kritva-sense at its pin
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           repository: KritvaOS/kritva-sense
-          ref: 543f5743d6ffd8fa1ed1ee5fdbf8295ae6a69a77
+          ref: ${{ steps.pins.outputs.sense }}
           path: _pinned/sense
           persist-credentials: false
 
@@ -47,7 +54,7 @@ jobs:
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           repository: KritvaOS/kritva-motion
-          ref: 4e072fd085d60cee6ef9361a64cbc716fa709db9
+          ref: ${{ steps.pins.outputs.motion }}
           path: _pinned/motion
           persist-credentials: false
 
