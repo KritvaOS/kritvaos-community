@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/KritvaOS/kritvaos-community/integration/manifest.schema.json",
+  "title": "Kritva integration manifest",
+  "description": "The approved cross-repository integration set and the registration-only gitlinks (kritva-program D-235). scripts/check_integration_manifest.py checks the same rules without needing jsonschema.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["manifest_version", "decision", "integration_set", "registration_only", "toolchain_baseline"],
+  "properties": {
+    "_note": {"type": "string"},
+    "manifest_version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "decision": {"type": "string", "minLength": 1},
+    "integration_set": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "approved_by", "approved_on", "decision", "components"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^IS-[0-9]{3}$"},
+        "approved_by": {"type": "string", "minLength": 1},
+        "approved_on": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+        "decision": {"type": "string", "minLength": 1},
+        "components": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/component"}}
+      }
+    },
+    "registration_only": {"type": "array", "items": {"$ref": "#/$defs/registration"}},
+    "registration_only_note": {"type": "string"},
+    "toolchain_baseline": {"type": "object"}
+  },
+  "$defs": {
+    "sha": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "repository": {"type": "string", "pattern": "^KritvaOS/[A-Za-z0-9._-]+$"},
+    "component": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "repository", "commit", "tag", "consumed_as", "contracts", "approvals", "evidence"],
+      "properties": {
+        "name": {"type": "string", "pattern": "^[a-z][a-z0-9-]*$"},
+        "repository": {"$ref": "#/$defs/repository"},
+        "commit": {"$ref": "#/$defs/sha"},
+        "tag": {"type": ["string", "null"], "minLength": 1},
+        "tag_note": {"type": "string"},
+        "consumed_as": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "path"],
+            "properties": {
+              "kind": {"enum": ["gitlink", "cmake", "harness", "provenance"]},
+              "path": {"type": "string", "minLength": 1},
+              "detail": {"type": "string"}
+            }
+          }
+        },
+        "contracts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "version"],
+            "properties": {"name": {"type": "string"}, "version": {"type": "string"}, "note": {"type": "string"}}
+          }
+        },
+        "approvals": {"type": "array", "items": {"type": "string"}},
+        "evidence": {"type": "string"}
+      }
+    },
+    "registration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "repository", "recorded_gitlink"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "repository": {"$ref": "#/$defs/repository"},
+        "recorded_gitlink": {"$ref": "#/$defs/sha"}
+      }
+    }
+  }
+}
