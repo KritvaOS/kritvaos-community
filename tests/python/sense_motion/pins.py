@@ -10,7 +10,7 @@
 # Module      : Sense-to-Motion Harness
 # Layer       : Test
 #
-# Requirements: Python 3 standard library only
+# Requirements: Python 3 standard library only; kritva-program D-235
 # API         : N/A
 #
 # Author      : KritvaOS
@@ -18,19 +18,33 @@
 #==============================================================================
 """The two revisions this harness is allowed to run against, and the check that enforces it.
 
-D-201 pins: Sense v0.2.0 and the Motion v0.1.0 PREVIEW tag (D-190). The harness does not follow the
-submodule pointers of this repository (they stay as they are, AGENTS.md section 23). It runs against
+D-201 pins: Sense v0.2.0 and the Motion v0.1.0 PREVIEW tag (D-190). Since D-235 they are read from the
+integration set in integration/manifest.json, the one place they are written; the values are unchanged.
+The harness does not follow the submodule pointers of this repository (they stay as they are, AGENTS.md
+section 23; the sense and motion gitlinks are registration-only in the manifest). It runs against
 checkouts named by KRITVA_SENSE_DIR and KRITVA_MOTION_DIR, and refuses any checkout whose HEAD is not
 the pinned SHA. Software and simulation only: no physical or safety validation (DEP-004).
 """
+import json
 import os
 import subprocess
 from pathlib import Path
 
-SENSE_SHA = "543f5743d6ffd8fa1ed1ee5fdbf8295ae6a69a77"    # kritva-sense v0.2.0
-MOTION_SHA = "4e072fd085d60cee6ef9361a64cbc716fa709db9"   # kritva-motion v0.1.0 preview tag (D-190)
-
 REPO = Path(__file__).resolve().parents[3]
+MANIFEST = REPO / "integration" / "manifest.json"
+
+
+def manifest_pin(name):
+    """The commit that the integration set in integration/manifest.json pins for component `name`."""
+    data = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    for comp in data["integration_set"]["components"]:
+        if comp["name"] == name:
+            return comp["commit"]
+    raise KeyError("integration/manifest.json has no integration-set component named %s" % name)
+
+
+SENSE_SHA = manifest_pin("sense")    # kritva-sense v0.2.0
+MOTION_SHA = manifest_pin("motion")  # kritva-motion v0.1.0 preview tag (D-190)
 
 
 def checkout(name, env_var):

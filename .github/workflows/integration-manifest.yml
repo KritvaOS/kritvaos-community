@@ -1,0 +1,64 @@
+#==============================================================================
+# Copyright (c) 2026 Kritva Robotics Private Limited.
+# SPDX-License-Identifier: Apache-2.0
+#
+# File        : integration-manifest.yml
+# Description : Report-only consistency check of the integration manifest against this repository's pins
+#
+# Component   : Infrastructure
+# Module      : CI
+# Layer       : Development Infrastructure
+#
+# Requirements: kritva-program decision D-235
+# API         : GitHub Actions workflow
+#
+# Author      : KritvaOS
+# Created     : 19-12-2026
+#==============================================================================
+
+# integration-manifest.yml: checks integration/manifest.json (D-235) against the gitlinks, the Sense-to-Motion
+# harness, the tags of the pinned repositories and the SDK's PROVENANCE.json. It is report-only: discrepancies are
+# listed in the log and the job still passes. Turning on enforcement (--enforce) is a separate, Owner-approved step.
+# The checker's own tests do fail the job.
+name: integration-manifest
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  integration-manifest:
+    name: Integration manifest (report-only)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      # kritva-sdk is read only for its PROVENANCE.json files; nothing from it is built or run.
+      - name: Check out kritva-sdk (read-only, for its PROVENANCE.json files)
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          repository: KritvaOS/kritva-sdk
+          path: _sdk
+          persist-credentials: false
+
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.12"
+
+      - name: Test the checker
+        run: make integration-manifest-test
+
+      - name: Check the manifest (report-only)
+        run: |
+          python3 scripts/check_integration_manifest.py --remote \
+            --sdk-provenance _sdk/src/kritva_sdk/_schemas/sense/PROVENANCE.json \
+            --sdk-provenance _sdk/tests/data/sense/PROVENANCE.json \
+            --sdk-provenance _sdk/tests/data/stream/PROVENANCE.json \
+            --sdk-provenance _sdk/tests/data/frame_graph/PROVENANCE.json

@@ -69,6 +69,15 @@ architecture, hardware, verification, and breaking changes.
   (#35).
 - Added a pull-request template and `scripts/security/check_commit_format.py`
   (#6).
+- Added `integration/manifest.json` and its schema, which record the
+  approved integration set (Core, Sense v0.2.0 and Motion v0.1.0 by
+  full commit SHA), the six registration-only gitlinks and the
+  toolchain baseline (kritva-program D-235). No gitlink or dependency
+  changed. Added `scripts/check_integration_manifest.py`, its tests,
+  the make targets `integration-manifest-check` and
+  `integration-manifest-test`, and the report-only
+  `integration-manifest` workflow. The Sense-to-Motion harness now
+  reads its pins from the manifest.
 
 ### Changed
 
