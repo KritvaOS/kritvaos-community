@@ -1,0 +1,81 @@
+{
+  "_note": "Integration manifest (kritva-program D-235, Owner decision Q-OD-04, 2026-12-19). The approved cross-repository integration set and the registration-only gitlinks. Each repository keeps its own manifests and lockfiles for its external dependencies. A pin is a full commit SHA; a tag is recorded only when it resolves to exactly that SHA. Changing an approved pin needs Owner approval and a reviewed pull request naming the old and new references, the reason and the compatibility evidence. Checked by scripts/check_integration_manifest.py.",
+  "manifest_version": "1.0.0",
+  "decision": "kritva-program D-235 (Owner decision Q-OD-04, 2026-12-19)",
+  "integration_set": {
+    "id": "IS-001",
+    "approved_by": "Dinesh",
+    "approved_on": "2026-12-19",
+    "decision": "D-235",
+    "components": [
+      {
+        "name": "core",
+        "repository": "KritvaOS/kritva-core",
+        "commit": "e437d810add62ae68fe0cf7e1633867d2b1957ab",
+        "tag": null,
+        "tag_note": "No tag resolves to this commit; the nearest tag v0.1.0 is 14 commits earlier, so the pin is SHA-only.",
+        "consumed_as": [
+          {"kind": "gitlink", "path": "core"},
+          {"kind": "cmake", "path": "CMakeLists.txt", "detail": "add_subdirectory(core)"}
+        ],
+        "contracts": [
+          {"name": "kritva-core package", "version": "1.0.0", "note": "CMake project version at this commit"}
+        ],
+        "approvals": [],
+        "evidence": "ci.yml fetches this gitlink and builds it inside the development container"
+      },
+      {
+        "name": "sense",
+        "repository": "KritvaOS/kritva-sense",
+        "commit": "543f5743d6ffd8fa1ed1ee5fdbf8295ae6a69a77",
+        "tag": "v0.2.0",
+        "consumed_as": [
+          {"kind": "harness", "path": "tests/python/sense_motion", "detail": "KRITVA_SENSE_DIR checkout; sense-motion-harness.yml"},
+          {"kind": "provenance", "path": "KritvaOS/kritva-sdk:src/kritva_sdk/_schemas/sense/PROVENANCE.json", "detail": "vendored Sense schemas and contracts"}
+        ],
+        "contracts": [
+          {"name": "Sense contract", "version": "0.1.0"},
+          {"name": "Stream contract", "version": "0.1.0"},
+          {"name": "Frame graph contract", "version": "0.1.0"}
+        ],
+        "approvals": ["D-201"],
+        "evidence": "sense-motion-harness.yml runs the harness against this commit"
+      },
+      {
+        "name": "motion",
+        "repository": "KritvaOS/kritva-motion",
+        "commit": "4e072fd085d60cee6ef9361a64cbc716fa709db9",
+        "tag": "v0.1.0",
+        "tag_note": "v0.1.0 is a PREVIEW tag, not a release (D-190).",
+        "consumed_as": [
+          {"kind": "harness", "path": "tests/python/sense_motion", "detail": "KRITVA_MOTION_DIR checkout; sense-motion-harness.yml"}
+        ],
+        "contracts": [
+          {"name": "Motion contract", "version": "0.1.0-draft", "note": "DRAFT revision 6"}
+        ],
+        "approvals": ["D-190", "D-201"],
+        "evidence": "sense-motion-harness.yml runs the harness against this commit"
+      }
+    ]
+  },
+  "registration_only": [
+    {"path": "mind", "repository": "KritvaOS/kritva-mind", "recorded_gitlink": "1e384c0851e2e8a685ff06686391be9673588852"},
+    {"path": "motion", "repository": "KritvaOS/kritva-motion", "recorded_gitlink": "283f4f01eabb87c02e96c8db043858377b640e8b"},
+    {"path": "sdk", "repository": "KritvaOS/kritva-sdk", "recorded_gitlink": "3c85112a37138fc1f6b639977b1d50938d6702bd"},
+    {"path": "sense", "repository": "KritvaOS/kritva-sense", "recorded_gitlink": "9be758054616be13dcad69f9e5e72f1a53feaafd"},
+    {"path": "skill", "repository": "KritvaOS/kritva-skill", "recorded_gitlink": "e7fc1df1237aa3badd7bffda18b93b104013fe0e"},
+    {"path": "sim", "repository": "KritvaOS/kritva-sim", "recorded_gitlink": "a2457d5f57ec72e89e9ea74d9f46dfae1e0b792a"}
+  ],
+  "registration_only_note": "Registration-only gitlinks are not part of the approved integration set and are not built or tested here. They are not aligned or upgraded merely to reduce their distance from main; one joins the integration set only through an approved integration slice. The sense and motion gitlinks are registration-only: the approved Sense and Motion pins are the integration_set entries above.",
+  "toolchain_baseline": {
+    "_note": "The toolchain as CI uses it on 2026-12-19. Entries marked exact false are known gaps, recorded here rather than claimed immutable.",
+    "python": {"version": "3.12", "exact": false, "source": ".github/workflows (actions/setup-python python-version)"},
+    "runners": {"labels": ["ubuntu-24.04", "ubuntu-latest"], "exact": false, "source": ".github/workflows (runs-on)"},
+    "devcontainer_image": {"image": "ubuntu:24.04", "digest": null, "exact": false, "apt_snapshot": "20261216T000000Z", "source": ".devcontainer/Dockerfile"},
+    "cmake": {"minimum": "3.24.0", "recommended": "3.28.x", "source": "toolchain/VERSIONS.yaml"},
+    "ninja": {"minimum": "1.11.0", "recommended": "1.11.x", "source": "toolchain/VERSIONS.yaml"},
+    "clang": {"minimum": "18.0.0", "recommended": "18.x", "source": "toolchain/VERSIONS.yaml"},
+    "clang_format": {"minimum": "18.0.0", "recommended": "18.x", "source": "toolchain/VERSIONS.yaml"},
+    "jsonschema": {"version": "4.26.0", "exact": true, "hashes": false, "source": ".github/workflows (pip install)"}
+  }
+}
