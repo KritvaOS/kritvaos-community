@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # File        : integration-manifest.yml
-# Description : Report-only consistency check of the integration manifest against this repository's pins
+# Description : Enforced consistency check of the integration manifest against this repository's pins
 #
 # Component   : Infrastructure
 # Module      : CI
@@ -17,9 +17,10 @@
 #==============================================================================
 
 # integration-manifest.yml: checks integration/manifest.json (D-235) against the gitlinks, the Sense-to-Motion
-# harness, the tags of the pinned repositories and the SDK's PROVENANCE.json. It is report-only: discrepancies are
-# listed in the log and the job still passes. Turning on enforcement (--enforce) is a separate, Owner-approved step.
-# The checker's own tests do fail the job.
+# harness, the tags of the pinned repositories and the SDK's PROVENANCE.json. It is enforced (--enforce): any
+# discrepancy fails the job. Registration-only gitlinks are exempt (D-235 decision 5) and only reported as notes.
+# Nothing is fetched or installed beyond the kritva-sdk checkout and a git ls-remote of the pinned repositories' tags.
+# Rollback: drop --enforce from the last step, which makes the check report-only again.
 name: integration-manifest
 
 on:
@@ -32,7 +33,7 @@ permissions:
 
 jobs:
   integration-manifest:
-    name: Integration manifest (report-only)
+    name: Integration manifest
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -55,9 +56,9 @@ jobs:
       - name: Test the checker
         run: make integration-manifest-test
 
-      - name: Check the manifest (report-only)
+      - name: Check the manifest (enforced)
         run: |
-          python3 scripts/check_integration_manifest.py --remote \
+          python3 scripts/check_integration_manifest.py --enforce --remote \
             --sdk-provenance _sdk/src/kritva_sdk/_schemas/sense/PROVENANCE.json \
             --sdk-provenance _sdk/tests/data/sense/PROVENANCE.json \
             --sdk-provenance _sdk/tests/data/stream/PROVENANCE.json \

@@ -14,7 +14,9 @@
 #
 # ============================================================================
 
-FROM ubuntu:24.04
+# The base image is pinned by digest (kritva-program D-235): the multi-architecture index of ubuntu:24.04 that CI's
+# Toolchain Validation resolved on 2026-12-19. Moving it is a reviewed change; the apt snapshot below pins packages.
+FROM ubuntu:24.04@sha256:b70dd3c4c01054b2d52f59986b17a9b070612a0a8eee1bc8a8dde885bd120e18
 
 ARG DEBIAN_FRONTEND=noninteractive
 

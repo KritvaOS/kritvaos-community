@@ -78,6 +78,12 @@ architecture, hardware, verification, and breaking changes.
   `integration-manifest-test`, and the report-only
   `integration-manifest` workflow. The Sense-to-Motion harness now
   reads its pins from the manifest.
+- The `integration-manifest` check is enforced: a discrepancy between
+  the manifest and an integration-set gitlink, the Sense-to-Motion
+  harness, a pinned tag or the SDK provenance fails the workflow.
+  The checker also rejects unexpected keys, duplicate repositories or
+  gitlink paths and malformed entries. Registration-only gitlinks are
+  exempt and reported as notes (kritva-program D-235).
 
 ### Changed
 

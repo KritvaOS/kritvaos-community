@@ -323,8 +323,8 @@ readme-test: ## Run the README checker unit tests (same as the readme-check work
 progress-check: ## Check the progress report against its snapshot (same as the progress-check workflow)
 	@$(PYTHON) scripts/progress_report.py --check
 
-integration-manifest-check: ## Report-only check of the gitlinks and harness pins against integration/manifest.json (D-235); lists discrepancies and exits 0
-	@$(PYTHON) scripts/check_integration_manifest.py
+integration-manifest-check: ## Enforced check of the gitlinks and harness pins against integration/manifest.json (D-235); fails on a discrepancy, registration-only gitlinks are exempt
+	@$(PYTHON) scripts/check_integration_manifest.py --enforce
 
 integration-manifest-test: ## Run the integration manifest checker tests (same as the integration-manifest workflow)
 	@$(PYTHON) -m unittest discover -s tests/python/integration_manifest -p 'test_*.py'
@@ -337,7 +337,7 @@ status-facts-check: ## Check status facts against the planning records (same as 
 
 status-schema-check: ## Check the vendored schema hash and validate status/status.json (needs jsonschema 4.26.0, as CI installs)
 	@cd status && sha256sum -c status.schema.json.sha256
-	@$(PYTHON) -c 'import jsonschema' 2>/dev/null || { echo "[status-schema-check] jsonschema is not installed (CI uses 4.26.0). In a virtualenv: python3 -m pip install jsonschema==4.26.0"; exit 1; }
+	@$(PYTHON) -c 'import jsonschema' 2>/dev/null || { echo "[status-schema-check] jsonschema is not installed (CI uses 4.26.0). In a virtualenv: python3 -m pip install --require-hashes --no-deps -r scripts/ci/requirements-status.txt"; exit 1; }
 	@$(PYTHON) -c "import json, jsonschema; s = json.load(open('status/status.schema.json')); r = json.load(open('status/status.json')); jsonschema.Draft202012Validator(s).validate(r); assert r['schema_version'] == '2.0', 'unsupported schema_version'; print('status.json valid; tasks:', len(r['tasks']))"
 
 build-test: ## Configure (Debug preset), build and run the CTest suite (needs cmake and the core submodule: make submodules)
