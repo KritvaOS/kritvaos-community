@@ -1,13 +1,15 @@
 {
   "baseline_tasks": {
-    "accepted_tasks": 0,
-    "baseline_tasks": 0,
-    "rows": 22
+    "accepted_tasks": 1,
+    "baseline_tasks": 3,
+    "rows": 19
   },
-  "evidence_notes": [],
+  "evidence_notes": [
+    "KRP-ENG-001, PROPOSED-NEW-COMMUNITY-018-01, PROPOSED-NEW-COMMUNITY-018-02: no current report from the owning workstream"
+  ],
   "execution": {
-    "complete": 21,
-    "tasks": 21
+    "complete": 22,
+    "tasks": 24
   },
   "foundation": {
     "accepted_tasks": 21,
@@ -17,16 +19,16 @@
   },
   "milestones": {
     "M1": {
-      "accepted": 0,
-      "baseline": 0,
-      "point": 12,
-      "rows": 3
+      "accepted": 4,
+      "baseline": 12,
+      "point": 0,
+      "rows": 0
     },
     "M2": {
       "accepted": 0,
       "baseline": 0,
-      "point": 18,
-      "rows": 4
+      "point": 13,
+      "rows": 3
     },
     "M3": {
       "accepted": 0,
@@ -37,8 +39,8 @@
     "M5": {
       "accepted": 0,
       "baseline": 0,
-      "point": 10,
-      "rows": 2
+      "point": 15,
+      "rows": 3
     },
     "M7": {
       "accepted": 0,
@@ -55,9 +57,11 @@
   },
   "program": {
     "baseline_approved": true,
-    "baseline_version": 17,
-    "generated_at": "2026-11-29T14:55:35Z",
-    "release_state": "READY",
+    "baseline_version": 20,
+    "generated_at": "2026-12-19T07:01:45Z",
+    "release_evaluated_at": "2026-12-19T07:01:45Z",
+    "release_scope": "program",
+    "release_state": "NOT_READY",
     "view": "https://github.com/KritvaOS/kritva-program/blob/main/v2/tracking/STATUS_VIEW.md"
   },
   "repo": "Community",
@@ -254,12 +258,30 @@
       "weight": 2
     },
     {
-      "accepted": false,
-      "execution": "NOT_STARTED",
+      "accepted": true,
+      "execution": "COMPLETE",
       "id": "PROPOSED-NEW-COMMUNITY-002",
-      "kind": "planned",
+      "kind": "baselined",
       "milestone": "M1",
       "title": "Cross-capability architecture documentation",
+      "weight": 4
+    },
+    {
+      "accepted": false,
+      "execution": "NOT_REPORTED",
+      "id": "PROPOSED-NEW-COMMUNITY-018-01",
+      "kind": "baselined",
+      "milestone": "M1",
+      "title": "Capability contract inventory and compatibility matrix",
+      "weight": 4
+    },
+    {
+      "accepted": false,
+      "execution": "NOT_REPORTED",
+      "id": "PROPOSED-NEW-COMMUNITY-018-02",
+      "kind": "baselined",
+      "milestone": "M1",
+      "title": "Automated version and pin compatibility checks",
       "weight": 4
     },
     {
@@ -292,24 +314,6 @@
     {
       "accepted": false,
       "execution": "NOT_STARTED",
-      "id": "PROPOSED-NEW-COMMUNITY-018-01",
-      "kind": "planned",
-      "milestone": "M1",
-      "title": "Capability contract inventory and compatibility matrix",
-      "weight": 4
-    },
-    {
-      "accepted": false,
-      "execution": "NOT_STARTED",
-      "id": "PROPOSED-NEW-COMMUNITY-018-02",
-      "kind": "planned",
-      "milestone": "M1",
-      "title": "Automated version and pin compatibility checks",
-      "weight": 4
-    },
-    {
-      "accepted": false,
-      "execution": "NOT_STARTED",
       "id": "PROPOSED-NEW-COMMUNITY-003-01",
       "kind": "planned",
       "milestone": "M2",
@@ -323,15 +327,6 @@
       "kind": "planned",
       "milestone": "M2",
       "title": "Reproducible integration build and artifact hash",
-      "weight": 5
-    },
-    {
-      "accepted": false,
-      "execution": "NOT_STARTED",
-      "id": "PROPOSED-NEW-COMMUNITY-004-01",
-      "kind": "planned",
-      "milestone": "M2",
-      "title": "Simulator artifact interface and manifest",
       "weight": 5
     },
     {
@@ -449,6 +444,15 @@
       "kind": "planned",
       "milestone": "M7",
       "title": "Correlation, query and export end-to-end traceability",
+      "weight": 5
+    },
+    {
+      "accepted": false,
+      "execution": "NOT_STARTED",
+      "id": "PROPOSED-NEW-COMMUNITY-019",
+      "kind": "planned",
+      "milestone": "M5",
+      "title": "Sense-to-Motion simulation harness in kritvaos-community (software and simulation only)",
       "weight": 5
     }
   ],
