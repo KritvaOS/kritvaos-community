@@ -49,6 +49,27 @@ architecture, hardware, verification, and breaking changes.
   and EtherCAT environments.
 - Added `full` profile combining SoC, robotics, and AI toolchains.
 
+#### Integration Repository
+
+- Registered `sense`, `mind`, `motion` and `skill` as Git submodules,
+  pinned to their commits at the time and not integrated (#31).
+- Registered `sdk` and `sim` as Git submodules, not integrated (#51).
+- Added an optional Edge-side ceiling on the heartbeat timeout
+  accepted in a HELLO (default off; the protocol range is unchanged),
+  with a unit test, and
+  `docs/architecture/hardware/DRIVER_SAFETY_CONTRACT.md`, which says
+  what a real actuator driver and integrator must provide. It
+  approves nothing about safety (#28).
+- Added the generated progress view: `status/STATUS.md`, its
+  generator `scripts/progress_report.py`, the pinned
+  `status/program_snapshot.json` and the `progress-check` workflow
+  (#18); added the task table to the view (#19).
+- Added `make preflight`, which runs the CI checks that can run
+  locally and lists every failure, and a pre-push hook that runs it
+  (#35).
+- Added a pull-request template and `scripts/security/check_commit_format.py`
+  (#6).
+
 ### Changed
 
 #### Platform Positioning
@@ -72,6 +93,18 @@ architecture, hardware, verification, and breaking changes.
   top-level `CMakeLists.txt` at the recorded commit, not fetched by
   CI and not checked against a pin. The CI comments name all six.
 
+- The Makefile follows the program's Makefile standard: `make` and
+  `make help` list the targets, and an unimplemented gate exits 3
+  (NOT_IMPLEMENTED), never a pass (#13).
+- Changed the copyright holder in file headers to Kritva Robotics
+  Private Limited (#22). The header lint accepted both wordings during
+  the change (#21) and now requires the new holder line (#23).
+- The CI build jobs fetch only the `core` submodule, because the other
+  submodules are not built (#34).
+- `CONTRIBUTING.md` asks contributors to run `make preflight` before
+  pushing (#37), and now describes this repository rather than
+  kritva-core (#70).
+
 ### Architecture
 
 - Defined the common Kritva computing stack:
@@ -87,6 +120,14 @@ architecture, hardware, verification, and breaking changes.
   software, hardware, simulation, FPGA, and silicon development.
 - Defined the intended software-to-hardware development path from
   simulation through physical robotic systems.
+
+- Added a first draft of
+  `docs/architecture/CROSS_CAPABILITY_ARCHITECTURE.md` with the
+  PROPOSED-NEW-COMMUNITY-002 task record (#53), then its review pack
+  and revision 2 (#55). Draft only; not accepted.
+- Refreshed `docs/architecture/REPOSITORY_ARCHITECTURE.md` to the
+  repository model in use: this integration repository with pinned
+  submodules and separate program repositories (#58).
 
 ### Toolchain
 
@@ -119,6 +160,12 @@ architecture, hardware, verification, and breaking changes.
 - Validated `make ci` successfully.
 - Confirmed zero toolchain warnings and failures for the validated
   core and CI profiles.
+- The `commit-message-check` workflow enforces the commit format, and
+  a `readme-check` workflow checks the README against the standard
+  (#9).
+- Added the Sense-to-Motion simulation harness at pinned revisions
+  (`tests/python/sense_motion/`), `make test-sense-motion` and its own
+  CI workflow (#49).
 - Added a merge-conflict-marker check: the `commit-message-check`
   workflow and `make preflight` run
   `scripts/security/check_conflict_markers.py` over the files a
@@ -177,7 +224,16 @@ None.
 
 ### Security
 
-No security changes.
+- Added the `secret-scan` workflow (gitleaks over the full git
+  history on pull requests and pushes to `main`) and the
+  `commit-message-check` workflow, which rejects AI session trailers
+  and session links, with its checker, tests and a commit-msg hook
+  (#1).
+- `SECURITY.md` and the README record the reporting route that the
+  Security Owner attested as tested on 18 October 2026 (D-068) (#10).
+- Contributions are accepted under the Developer Certificate of
+  Origin, with the CLA deferred (#32); `commit-message-check` requires
+  a DCO sign-off on each new commit (#33).
 
 ---
 
