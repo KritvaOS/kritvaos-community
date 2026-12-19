@@ -331,7 +331,7 @@ status-facts-check: ## Check status facts against the planning records (same as 
 
 status-schema-check: ## Check the vendored schema hash and validate status/status.json (needs jsonschema 4.26.0, as CI installs)
 	@cd status && sha256sum -c status.schema.json.sha256
-	@$(PYTHON) -c 'import jsonschema' 2>/dev/null || { echo "[status-schema-check] jsonschema is not installed (CI uses 4.26.0). In a virtualenv: python3 -m pip install jsonschema==4.26.0"; exit 1; }
+	@$(PYTHON) -c 'import jsonschema' 2>/dev/null || { echo "[status-schema-check] jsonschema is not installed (CI uses 4.26.0). In a virtualenv: python3 -m pip install --require-hashes --no-deps -r scripts/ci/requirements-status.txt"; exit 1; }
 	@$(PYTHON) -c "import json, jsonschema; s = json.load(open('status/status.schema.json')); r = json.load(open('status/status.json')); jsonschema.Draft202012Validator(s).validate(r); assert r['schema_version'] == '2.0', 'unsupported schema_version'; print('status.json valid; tasks:', len(r['tasks']))"
 
 build-test: ## Configure (Debug preset), build and run the CTest suite (needs cmake and the core submodule: make submodules)
