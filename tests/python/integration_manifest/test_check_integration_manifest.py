@@ -324,11 +324,91 @@ class Shape(unittest.TestCase):
             m["integration_set"]["components"][1]["repository"] = "someone/kritva-sense"
         p = self.problems(edit)
         self.assertTrue(any("kind must be one of" in x for x in p), p)
-        self.assertTrue(any("repository is not KritvaOS" in x for x in p), p)
+        self.assertTrue(any("repository must be KritvaOS" in x for x in p), p)
 
     def test_empty_integration_set(self):
         p = self.problems(lambda m: m["integration_set"].update(components=[]))
         self.assertTrue(any("non-empty list" in x for x in p), p)
+
+
+def paths(node, prefix=()):
+    """Every key or index path in a JSON value, containers included; toolchain_baseline's inside is free-form."""
+    yield prefix
+    if prefix == ("toolchain_baseline",):
+        return
+    items = node.items() if isinstance(node, dict) else enumerate(node) if isinstance(node, list) else ()
+    for key, child in items:
+        yield from paths(child, prefix + (key,))
+
+
+def replaced(data, path, value):
+    data = copy.deepcopy(data)
+    node = data
+    for key in path[:-1]:
+        node = node[key]
+    node[path[-1]] = value
+    return data
+
+
+WRONG = ([], {}, 7, None, "", ["x"], {"a": 1})
+
+
+class Malformed(unittest.TestCase):
+    """A manifest with any field of the wrong type gives messages and exit 2, never a traceback."""
+
+    def committed(self):
+        return json.loads((REPO / "integration" / "manifest.json").read_text())
+
+    def test_wrong_types_never_raise(self):
+        base = self.committed()
+        for path in list(paths(base))[1:]:
+            for value in WRONG:
+                with self.subTest(path=path, value=value):
+                    cim.shape_problems(replaced(base, path, value))  # must not raise
+
+    def test_reviewed_cases_exit_2(self):
+        base = self.committed()
+        comp = ("integration_set", "components", 1)
+        cases = [
+            (comp + ("name",), []),
+            (comp + ("consumed_as", 0, "path"), []),
+            (("registration_only", 0, "path"), {}),
+            (("integration_set", "approved_by"), []),
+            (("integration_set", "approved_on"), "19-12-2026"),
+            (("integration_set", "decision"), {}),
+            (comp + ("evidence",), 7),
+            (comp + ("contracts", 0), {"name": [], "version": {}}),
+            (comp + ("approvals",), [1]),
+            (comp + ("tag",), ""),
+        ]
+        for path, value in cases:
+            with self.subTest(path=path, value=value), tempfile.TemporaryDirectory() as d:
+                (Path(d) / "integration").mkdir()
+                (Path(d) / "integration" / "manifest.json").write_text(json.dumps(replaced(base, path, value)))
+                rc, out = run_main("--root", d, "--enforce")
+                self.assertEqual(rc, 2, out)
+                self.assertTrue(out.startswith("ERROR"), out)
+                self.assertNotIn("Traceback", out)
+
+    def test_rejects_whatever_the_schema_rejects(self):
+        try:
+            import jsonschema
+        except ImportError:
+            self.skipTest("jsonschema is not installed")
+        schema = json.loads((REPO / "integration" / "manifest.schema.json").read_text())
+        validator = jsonschema.Draft202012Validator(schema)
+        base = self.committed()
+        self.assertTrue(validator.is_valid(base))
+        self.assertEqual(cim.shape_problems(base), [])
+        checked = 0
+        for path in list(paths(base))[1:]:
+            for value in WRONG:
+                data = replaced(base, path, value)
+                if not validator.is_valid(data):
+                    checked += 1
+                    with self.subTest(path=path, value=value):
+                        self.assertNotEqual(cim.shape_problems(data), [])
+        self.assertGreater(checked, 100)
 
 
 class Modes(unittest.TestCase):

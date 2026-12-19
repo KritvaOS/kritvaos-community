@@ -59,6 +59,9 @@ KINDS = {"gitlink", "cmake", "harness", "provenance"}
 NAME_RE = re.compile(r"^[a-z][a-z0-9-]*$")
 REPO_RE = re.compile(r"^KritvaOS/[A-Za-z0-9._-]+$")
 PINS_MODULE = "tests/python/sense_motion/pins.py"
+SEMVER_RE = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+$")
+SET_ID_RE = re.compile(r"^IS-[0-9]{3}$")
+DATE_RE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
 
 
 class ManifestError(Exception):
@@ -81,36 +84,69 @@ def load_manifest(root):
 
 
 def unexpected(obj, allowed, where):
-    extra = sorted(set(obj) - set(allowed))
+    extra = sorted(str(k) for k in set(obj) - set(allowed))
     return ["%s has unexpected key(s) %s" % (where, ", ".join(extra))] if extra else []
+
+
+def is_str(value, nonempty=False):
+    return isinstance(value, str) and (bool(value) or not nonempty)
+
+
+def check_str(obj, key, where, out, required=True, nonempty=False, pattern=None, what=None):
+    """Append a problem when obj[key] is not a string of the required form; a missing optional key is fine."""
+    if key not in obj:
+        if required:
+            out.append("%s missing %s" % (where, key))
+        return
+    value = obj[key]
+    if not is_str(value, nonempty) or (pattern is not None and not pattern.fullmatch(value)):
+        out.append("%s %s must be %s" % (where, key, what or ("a non-empty string" if nonempty else "a string")))
+
+
+def check_str_list(obj, key, where, out):
+    """obj[key], when present, must be a list of strings."""
+    if key in obj and (not isinstance(obj[key], list) or not all(isinstance(v, str) for v in obj[key])):
+        out.append("%s %s must be a list of strings" % (where, key))
 
 
 def shape_problems(data):
     """Structural problems of the manifest, as messages; empty when it is well formed.
 
     The same rules as integration/manifest.schema.json, without needing jsonschema: required and unexpected keys,
-    full SHAs, repository names, consumer kinds, and duplicate names, repositories, gitlink paths and registrations.
+    the type and form of every field, full SHAs, repository names, consumer kinds, and duplicate names, repositories,
+    gitlink paths and registrations. Every value's type is checked before it is used, so a malformed manifest
+    gives messages (exit 2), never a traceback.
     """
     out = []
     if not isinstance(data, dict):
         return ["the manifest is not a JSON object"]
     out += unexpected(data, TOP_KEYS, "the manifest")
-    for key in ("manifest_version", "decision", "integration_set", "registration_only", "toolchain_baseline"):
-        if key not in data:
-            out.append("missing %s" % key)
-    if "manifest_version" in data and not re.match(r"^[0-9]+\.[0-9]+\.[0-9]+$", str(data["manifest_version"])):
-        out.append("manifest_version is not MAJOR.MINOR.PATCH")
+    check_str(data, "_note", "the manifest", out, required=False)
+    check_str(data, "registration_only_note", "the manifest", out, required=False)
+    check_str(data, "manifest_version", "the manifest", out, pattern=SEMVER_RE, what="MAJOR.MINOR.PATCH")
+    check_str(data, "decision", "the manifest", out, nonempty=True)
+    if "toolchain_baseline" not in data:
+        out.append("missing toolchain_baseline")
+    elif not isinstance(data["toolchain_baseline"], dict):
+        out.append("toolchain_baseline must be an object")
+
     iset = data.get("integration_set")
-    if isinstance(iset, dict):
+    comps = []
+    if "integration_set" not in data:
+        out.append("missing integration_set")
+    elif not isinstance(iset, dict):
+        out.append("integration_set must be an object")
+    else:
         out += unexpected(iset, SET_KEYS, "integration_set")
-        for key in sorted(SET_KEYS - {"components"} - iset.keys()):
-            out.append("integration_set missing %s" % key)
-        if "id" in iset and not re.match(r"^IS-[0-9]{3}$", str(iset["id"])):
-            out.append("integration_set.id is not IS-NNN")
-    comps = iset.get("components") if isinstance(iset, dict) else None
-    if not isinstance(comps, list) or not comps:
-        out.append("integration_set.components must be a non-empty list")
-        comps = []
+        check_str(iset, "id", "integration_set", out, pattern=SET_ID_RE, what="IS-NNN")
+        check_str(iset, "approved_by", "integration_set", out, nonempty=True)
+        check_str(iset, "approved_on", "integration_set", out, pattern=DATE_RE, what="a YYYY-MM-DD date")
+        check_str(iset, "decision", "integration_set", out, nonempty=True)
+        comps = iset.get("components")
+        if not isinstance(comps, list) or not comps:
+            out.append("integration_set.components must be a non-empty list")
+            comps = []
+
     names, repos, links = set(), set(), set()
     for i, comp in enumerate(comps):
         where = "integration_set.components[%d]" % i
@@ -118,28 +154,29 @@ def shape_problems(data):
             out.append("%s is not an object" % where)
             continue
         out += unexpected(comp, COMPONENT_KEYS | {"tag_note"}, where)
-        missing = COMPONENT_KEYS - comp.keys()
-        if missing:
-            out.append("%s missing %s" % (where, ", ".join(sorted(missing))))
-        name = comp.get("name")
-        if not isinstance(name, str) or not NAME_RE.match(name):
-            out.append("%s name is missing or malformed" % where)
-        elif name in names:
-            out.append("%s duplicates the name %s" % (where, name))
-        names.add(name)
-        repo = comp.get("repository")
-        if not isinstance(repo, str) or not REPO_RE.match(repo):
-            out.append("%s repository is not KritvaOS/<name>" % where)
-        elif repo in repos:
-            out.append("%s duplicates the repository %s" % (where, repo))
-        repos.add(repo)
-        if not SHA_RE.match(str(comp.get("commit", ""))):
-            out.append("%s commit is not a full 40-character SHA" % where)
-        tag = comp.get("tag")
-        if tag is not None and (not isinstance(tag, str) or not tag):
+        check_str(comp, "name", where, out, pattern=NAME_RE, what="a lower-case name")
+        check_str(comp, "repository", where, out, pattern=REPO_RE, what="KritvaOS/<name>")
+        check_str(comp, "commit", where, out, pattern=SHA_RE, what="a full 40-character SHA")
+        if "tag" not in comp:
+            out.append("%s missing tag" % where)
+        elif comp["tag"] is not None and not is_str(comp["tag"], nonempty=True):
             out.append("%s tag must be a non-empty string or null" % where)
+        check_str(comp, "tag_note", where, out, required=False)
+        check_str(comp, "evidence", where, out)
+        name, repo = comp.get("name"), comp.get("repository")
+        if is_str(name):
+            if name in names:
+                out.append("%s duplicates the name %s" % (where, name))
+            names.add(name)
+        if is_str(repo):
+            if repo in repos:
+                out.append("%s duplicates the repository %s" % (where, repo))
+            repos.add(repo)
         uses = comp.get("consumed_as")
-        if not isinstance(uses, list) or not uses:
+        if "consumed_as" not in comp:
+            out.append("%s missing consumed_as" % where)
+            uses = []
+        elif not isinstance(uses, list) or not uses:
             out.append("%s consumed_as must be a non-empty list" % where)
             uses = []
         for j, use in enumerate(uses):
@@ -148,22 +185,39 @@ def shape_problems(data):
                 out.append("%s is not an object" % w)
                 continue
             out += unexpected(use, {"kind", "path", "detail"}, w)
-            if use.get("kind") not in KINDS:
+            kind = use.get("kind")
+            if not is_str(kind) or kind not in KINDS:
                 out.append("%s kind must be one of %s" % (w, ", ".join(sorted(KINDS))))
-            if not isinstance(use.get("path"), str) or not use.get("path"):
-                out.append("%s path is missing" % w)
-            if use.get("kind") == "gitlink":
-                if use.get("path") in links:
-                    out.append("%s duplicates the gitlink path %s" % (w, use.get("path")))
-                links.add(use.get("path"))
-        for key in ("contracts", "approvals"):
-            if key in comp and not isinstance(comp[key], list):
-                out.append("%s %s must be a list" % (where, key))
-        for j, con in enumerate(comp.get("contracts") or []):
-            if not isinstance(con, dict) or not {"name", "version"} <= con.keys():
-                out.append("%s.contracts[%d] needs a name and a version" % (where, j))
+            check_str(use, "path", w, out, nonempty=True)
+            check_str(use, "detail", w, out, required=False)
+            if kind == "gitlink" and is_str(use.get("path"), nonempty=True):
+                if use["path"] in links:
+                    out.append("%s duplicates the gitlink path %s" % (w, use["path"]))
+                links.add(use["path"])
+        if "contracts" not in comp:
+            out.append("%s missing contracts" % where)
+        elif not isinstance(comp["contracts"], list):
+            out.append("%s contracts must be a list" % where)
+        else:
+            for j, con in enumerate(comp["contracts"]):
+                w = "%s.contracts[%d]" % (where, j)
+                if not isinstance(con, dict):
+                    out.append("%s is not an object" % w)
+                    continue
+                out += unexpected(con, {"name", "version", "note"}, w)
+                check_str(con, "name", w, out)
+                check_str(con, "version", w, out)
+                check_str(con, "note", w, out, required=False)
+        if "approvals" not in comp:
+            out.append("%s missing approvals" % where)
+        else:
+            check_str_list(comp, "approvals", where, out)
+
     regs = data.get("registration_only")
-    if not isinstance(regs, list):
+    if "registration_only" not in data:
+        out.append("missing registration_only")
+        regs = []
+    elif not isinstance(regs, list):
         out.append("registration_only must be a list")
         regs = []
     paths = set()
@@ -173,18 +227,16 @@ def shape_problems(data):
             out.append("%s is not an object" % where)
             continue
         out += unexpected(reg, REGISTRATION_KEYS, where)
-        missing = REGISTRATION_KEYS - reg.keys()
-        if missing:
-            out.append("%s missing %s" % (where, ", ".join(sorted(missing))))
-        if not isinstance(reg.get("repository"), str) or not REPO_RE.match(reg.get("repository", "")):
-            out.append("%s repository is not KritvaOS/<name>" % where)
-        if not SHA_RE.match(str(reg.get("recorded_gitlink", ""))):
-            out.append("%s recorded_gitlink is not a full 40-character SHA" % where)
-        if reg.get("path") in paths:
-            out.append("%s duplicates the path %s" % (where, reg.get("path")))
-        if reg.get("path") in links:
-            out.append("%s path %s is also an integration-set gitlink" % (where, reg.get("path")))
-        paths.add(reg.get("path"))
+        check_str(reg, "path", where, out, nonempty=True)
+        check_str(reg, "repository", where, out, pattern=REPO_RE, what="KritvaOS/<name>")
+        check_str(reg, "recorded_gitlink", where, out, pattern=SHA_RE, what="a full 40-character SHA")
+        path = reg.get("path")
+        if is_str(path, nonempty=True):
+            if path in paths:
+                out.append("%s duplicates the path %s" % (where, path))
+            if path in links:
+                out.append("%s path %s is also an integration-set gitlink" % (where, path))
+            paths.add(path)
     return out
 
 
