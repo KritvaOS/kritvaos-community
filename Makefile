@@ -323,8 +323,8 @@ readme-test: ## Run the README checker unit tests (same as the readme-check work
 progress-check: ## Check the progress report against its snapshot (same as the progress-check workflow)
 	@$(PYTHON) scripts/progress_report.py --check
 
-integration-manifest-check: ## Report-only check of the gitlinks and harness pins against integration/manifest.json (D-235); lists discrepancies and exits 0
-	@$(PYTHON) scripts/check_integration_manifest.py
+integration-manifest-check: ## Enforced check of the gitlinks and harness pins against integration/manifest.json (D-235); fails on a discrepancy, registration-only gitlinks are exempt
+	@$(PYTHON) scripts/check_integration_manifest.py --enforce
 
 integration-manifest-test: ## Run the integration manifest checker tests (same as the integration-manifest workflow)
 	@$(PYTHON) -m unittest discover -s tests/python/integration_manifest -p 'test_*.py'
