@@ -18,18 +18,26 @@
 #==============================================================================
 """Check integration/manifest.json (kritva-program D-235) against what this repository actually pins.
 
-Checks, each reported as OK or DISCREPANCY:
-  * the manifest itself: required fields, full 40-character SHAs, unique names and paths;
-  * every gitlink in .gitmodules is either consumed by an integration-set component or listed as registration-only;
-  * each gitlink matches the manifest (the integration-set commit, or the recorded registration-only commit);
-  * every 40-character `ref:` in the Sense-to-Motion harness workflow is an integration-set commit;
+Checks, each reported as OK, DISCREPANCY or NOTE:
+  * the manifest itself, with the rules of integration/manifest.schema.json: required and unexpected keys, full
+    40-character SHAs, KritvaOS repository names, consumer kinds, and no duplicate name, repository, gitlink path
+    or registration;
+  * every gitlink in .gitmodules is either an integration-set gitlink or registration-only, and each
+    integration-set gitlink is registered and at its pinned commit;
+  * the Sense-to-Motion harness: each KritvaOS checkout in its workflow uses its component's manifest pin
+    (`${{ steps.pins.outputs.NAME }}` from --print-pin NAME, or the literal integration-set commit), every
+    --print-pin names a component, and pins.py reads the manifest and holds no literal commit;
   * with --sdk-provenance FILE (repeatable): every KritvaOS/kritva-sense entry of an SDK PROVENANCE.json names the
     integration-set Sense commit, tag and contract versions;
-  * with --remote: each recorded tag resolves to exactly its commit, and no tag resolves to a SHA-only commit.
+  * with --remote: each recorded tag exists and resolves to exactly its commit (read with git ls-remote; nothing
+    is fetched or installed).
+
+Registration-only gitlinks are exempt from enforcement (D-235 decision 5): a moved or missing one is a NOTE.
+So is a tag that now resolves exactly to a commit the manifest records as SHA-only: the pin still agrees.
 
 Report-only by default: discrepancies are printed and the exit status is 0. --enforce makes any discrepancy
-exit 1. An unreadable or malformed manifest exits 2 in both modes. --print-pin NAME prints one component's
-commit (used by the harness workflow). Nothing here changes a pin, a gitlink or a file.
+exit 1; notes never fail. An unreadable or malformed manifest exits 2 in both modes. --print-pin NAME prints one
+component's commit (used by the harness workflow). Nothing here changes a pin, a gitlink or a file.
 """
 import argparse
 import json
@@ -44,6 +52,13 @@ HARNESS_WORKFLOW = ".github/workflows/sense-motion-harness.yml"
 SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 COMPONENT_KEYS = {"name", "repository", "commit", "tag", "consumed_as", "contracts", "approvals", "evidence"}
 REGISTRATION_KEYS = {"path", "repository", "recorded_gitlink"}
+TOP_KEYS = {"_note", "manifest_version", "decision", "integration_set", "registration_only", "registration_only_note",
+            "toolchain_baseline"}
+SET_KEYS = {"id", "approved_by", "approved_on", "decision", "components"}
+KINDS = {"gitlink", "cmake", "harness", "provenance"}
+NAME_RE = re.compile(r"^[a-z][a-z0-9-]*$")
+REPO_RE = re.compile(r"^KritvaOS/[A-Za-z0-9._-]+$")
+PINS_MODULE = "tests/python/sense_motion/pins.py"
 
 
 class ManifestError(Exception):
@@ -65,37 +80,88 @@ def load_manifest(root):
     return data
 
 
+def unexpected(obj, allowed, where):
+    extra = sorted(set(obj) - set(allowed))
+    return ["%s has unexpected key(s) %s" % (where, ", ".join(extra))] if extra else []
+
+
 def shape_problems(data):
-    """Structural problems of the manifest, as messages; empty when it is well formed."""
+    """Structural problems of the manifest, as messages; empty when it is well formed.
+
+    The same rules as integration/manifest.schema.json, without needing jsonschema: required and unexpected keys,
+    full SHAs, repository names, consumer kinds, and duplicate names, repositories, gitlink paths and registrations.
+    """
     out = []
     if not isinstance(data, dict):
         return ["the manifest is not a JSON object"]
+    out += unexpected(data, TOP_KEYS, "the manifest")
     for key in ("manifest_version", "decision", "integration_set", "registration_only", "toolchain_baseline"):
         if key not in data:
             out.append("missing %s" % key)
+    if "manifest_version" in data and not re.match(r"^[0-9]+\.[0-9]+\.[0-9]+$", str(data["manifest_version"])):
+        out.append("manifest_version is not MAJOR.MINOR.PATCH")
     iset = data.get("integration_set")
+    if isinstance(iset, dict):
+        out += unexpected(iset, SET_KEYS, "integration_set")
+        for key in sorted(SET_KEYS - {"components"} - iset.keys()):
+            out.append("integration_set missing %s" % key)
+        if "id" in iset and not re.match(r"^IS-[0-9]{3}$", str(iset["id"])):
+            out.append("integration_set.id is not IS-NNN")
     comps = iset.get("components") if isinstance(iset, dict) else None
     if not isinstance(comps, list) or not comps:
         out.append("integration_set.components must be a non-empty list")
         comps = []
-    names = set()
+    names, repos, links = set(), set(), set()
     for i, comp in enumerate(comps):
         where = "integration_set.components[%d]" % i
         if not isinstance(comp, dict):
             out.append("%s is not an object" % where)
             continue
+        out += unexpected(comp, COMPONENT_KEYS | {"tag_note"}, where)
         missing = COMPONENT_KEYS - comp.keys()
         if missing:
             out.append("%s missing %s" % (where, ", ".join(sorted(missing))))
+        name = comp.get("name")
+        if not isinstance(name, str) or not NAME_RE.match(name):
+            out.append("%s name is missing or malformed" % where)
+        elif name in names:
+            out.append("%s duplicates the name %s" % (where, name))
+        names.add(name)
+        repo = comp.get("repository")
+        if not isinstance(repo, str) or not REPO_RE.match(repo):
+            out.append("%s repository is not KritvaOS/<name>" % where)
+        elif repo in repos:
+            out.append("%s duplicates the repository %s" % (where, repo))
+        repos.add(repo)
         if not SHA_RE.match(str(comp.get("commit", ""))):
             out.append("%s commit is not a full 40-character SHA" % where)
         tag = comp.get("tag")
         if tag is not None and (not isinstance(tag, str) or not tag):
             out.append("%s tag must be a non-empty string or null" % where)
-        name = comp.get("name")
-        if name in names:
-            out.append("%s duplicates the name %s" % (where, name))
-        names.add(name)
+        uses = comp.get("consumed_as")
+        if not isinstance(uses, list) or not uses:
+            out.append("%s consumed_as must be a non-empty list" % where)
+            uses = []
+        for j, use in enumerate(uses):
+            w = "%s.consumed_as[%d]" % (where, j)
+            if not isinstance(use, dict):
+                out.append("%s is not an object" % w)
+                continue
+            out += unexpected(use, {"kind", "path", "detail"}, w)
+            if use.get("kind") not in KINDS:
+                out.append("%s kind must be one of %s" % (w, ", ".join(sorted(KINDS))))
+            if not isinstance(use.get("path"), str) or not use.get("path"):
+                out.append("%s path is missing" % w)
+            if use.get("kind") == "gitlink":
+                if use.get("path") in links:
+                    out.append("%s duplicates the gitlink path %s" % (w, use.get("path")))
+                links.add(use.get("path"))
+        for key in ("contracts", "approvals"):
+            if key in comp and not isinstance(comp[key], list):
+                out.append("%s %s must be a list" % (where, key))
+        for j, con in enumerate(comp.get("contracts") or []):
+            if not isinstance(con, dict) or not {"name", "version"} <= con.keys():
+                out.append("%s.contracts[%d] needs a name and a version" % (where, j))
     regs = data.get("registration_only")
     if not isinstance(regs, list):
         out.append("registration_only must be a list")
@@ -106,13 +172,18 @@ def shape_problems(data):
         if not isinstance(reg, dict):
             out.append("%s is not an object" % where)
             continue
+        out += unexpected(reg, REGISTRATION_KEYS, where)
         missing = REGISTRATION_KEYS - reg.keys()
         if missing:
             out.append("%s missing %s" % (where, ", ".join(sorted(missing))))
+        if not isinstance(reg.get("repository"), str) or not REPO_RE.match(reg.get("repository", "")):
+            out.append("%s repository is not KritvaOS/<name>" % where)
         if not SHA_RE.match(str(reg.get("recorded_gitlink", ""))):
             out.append("%s recorded_gitlink is not a full 40-character SHA" % where)
         if reg.get("path") in paths:
             out.append("%s duplicates the path %s" % (where, reg.get("path")))
+        if reg.get("path") in links:
+            out.append("%s path %s is also an integration-set gitlink" % (where, reg.get("path")))
         paths.add(reg.get("path"))
     return out
 
@@ -154,20 +225,26 @@ def gitlink_commit(root, path):
 
 
 def check_gitlinks(root, manifest):
-    """(ok, discrepancy) messages for .gitmodules and every gitlink."""
-    ok, bad = [], []
+    """(ok, discrepancies, notes) for .gitmodules and every gitlink.
+
+    Integration-set gitlinks are enforced. Registration-only gitlinks are exempt (D-235 decision 5): a moved or
+    missing one is a note, never a discrepancy, in either mode. A gitlink the manifest does not list at all is a
+    discrepancy, because it is neither approved nor registered.
+    """
+    ok, bad, notes = [], [], []
     consumed = {}
     for comp in components(manifest):
         for p in gitlink_paths(comp):
             consumed[p] = comp
     registered = {r["path"]: r for r in manifest["registration_only"]}
-    for p in sorted(set(consumed) & set(registered)):
-        bad.append("gitlink %s is both in the integration set and registration-only" % p)
-    for p in gitmodule_paths(root):
+    modules = gitmodule_paths(root)
+    for p in modules:
         if p not in consumed and p not in registered:
             bad.append("gitlink %s is in .gitmodules but not in the manifest" % p)
     for p, comp in sorted(consumed.items()):
         got = gitlink_commit(root, p)
+        if p not in modules:
+            bad.append("gitlink %s (integration set %s) is not registered in .gitmodules" % (p, comp["name"]))
         if got is None:
             bad.append("gitlink %s (integration set %s) is not present at HEAD" % (p, comp["name"]))
         elif got != comp["commit"]:
@@ -177,29 +254,68 @@ def check_gitlinks(root, manifest):
     for p, reg in sorted(registered.items()):
         got = gitlink_commit(root, p)
         if got is None:
-            bad.append("registration-only gitlink %s is not present at HEAD" % p)
+            notes.append("registration-only gitlink %s is not present at HEAD (exempt from enforcement)" % p)
         elif got != reg["recorded_gitlink"]:
-            bad.append("registration-only gitlink %s is %s, the manifest records %s" % (p, got, reg["recorded_gitlink"]))
+            notes.append("registration-only gitlink %s is %s, the manifest records %s (exempt from enforcement)"
+                         % (p, got, reg["recorded_gitlink"]))
         else:
             ok.append("registration-only gitlink %s matches its recorded commit (%s)" % (p, got[:12]))
-    return ok, bad
+    return ok, bad, notes
 
 
-def check_workflow_refs(root, manifest, workflow=HARNESS_WORKFLOW):
-    """Every literal 40-character `ref:` in the harness workflow must be an integration-set commit."""
+def check_harness(root, manifest, workflow=HARNESS_WORKFLOW, pins_module=PINS_MODULE):
+    """The Sense-to-Motion harness takes its pins from the manifest.
+
+    In the workflow, every checkout of a KritvaOS repository must use the manifest pin of that repository's
+    component, either through `${{ steps.pins.outputs.NAME }}` (filled by --print-pin NAME) or as a literal
+    integration-set commit; every --print-pin NAME must name an integration-set component. pins.py must read the
+    manifest and hold no literal commit.
+    """
+    ok, bad = [], []
     path = Path(root) / workflow
     if not path.is_file():
         return [], ["%s is missing" % workflow]
-    pins = {c["commit"]: c["name"] for c in components(manifest)}
-    ok, bad = [], []
-    refs = re.findall(r"^\s*ref:\s*['\"]?([0-9a-f]{40})['\"]?\s*$", path.read_text(encoding="utf-8"), flags=re.M)
-    for ref in refs:
-        if ref in pins:
-            ok.append("%s ref %s is the integration-set %s pin" % (workflow, ref[:12], pins[ref]))
+    text = path.read_text(encoding="utf-8")
+    by_name = {c["name"]: c for c in components(manifest)}
+    by_commit = {c["commit"]: c for c in components(manifest)}
+    printed = re.findall(r"--print-pin\s+([a-z][a-z0-9-]*)", text)
+    for name in printed:
+        if name not in by_name:
+            bad.append("%s reads the pin %s, which the integration set does not have" % (workflow, name))
+    checkouts = re.findall(r"repository:\s*['\"]?(KritvaOS/[A-Za-z0-9._-]+)['\"]?\s*\n((?:\s+[a-z-]+:.*\n?)*)", text)
+    if not checkouts:
+        bad.append("%s checks out no KritvaOS repository" % workflow)
+    for repo, rest in checkouts:
+        comp = next((c for c in components(manifest) if c["repository"] == repo), None)
+        m = re.search(r"^\s*ref:\s*['\"]?([^'\"\n]+?)['\"]?\s*$", rest, flags=re.M)
+        ref = m.group(1).strip() if m else None
+        if comp is None:
+            bad.append("%s checks out %s, which is not in the integration set" % (workflow, repo))
+        elif ref is None:
+            bad.append("%s checks out %s with no ref (it would follow the default branch)" % (workflow, repo))
+        elif SHA_RE.match(ref):
+            if by_commit.get(ref) is comp:
+                ok.append("%s checks out %s at its integration-set commit %s" % (workflow, repo, ref[:12]))
+            else:
+                bad.append("%s checks out %s at %s, the integration set pins %s" % (workflow, repo, ref, comp["commit"]))
         else:
-            bad.append("%s ref %s is not an integration-set commit" % (workflow, ref))
-    if not refs:
-        ok.append("%s has no literal commit refs (it reads the manifest)" % workflow)
+            out = re.fullmatch(r"\$\{\{\s*steps\.pins\.outputs\.([a-z][a-z0-9-]*)\s*\}\}", ref)
+            if out and out.group(1) == comp["name"] and comp["name"] in printed:
+                ok.append("%s checks out %s at the manifest pin %s (%s)" % (workflow, repo, comp["name"], comp["commit"][:12]))
+            else:
+                bad.append("%s checks out %s at %s, not at the manifest pin of %s" % (workflow, repo, ref, comp["name"]))
+    pins = Path(root) / pins_module
+    if not pins.is_file():
+        bad.append("%s is missing" % pins_module)
+    else:
+        src = pins.read_text(encoding="utf-8")
+        literals = re.findall(r"\b[0-9a-f]{40}\b", src)
+        if literals:
+            bad.append("%s holds literal commit(s) %s instead of reading the manifest" % (pins_module, ", ".join(literals)))
+        elif "manifest_pin(" not in src:
+            bad.append("%s does not read its pins from the manifest" % pins_module)
+        else:
+            ok.append("%s reads its pins from the manifest" % pins_module)
     return ok, bad
 
 
@@ -251,8 +367,12 @@ def remote_tags(repository):
 
 
 def check_tags(manifest, lister=remote_tags):
-    """Each recorded tag resolves to exactly its commit; a SHA-only commit has no exact tag."""
-    ok, bad = [], []
+    """(ok, discrepancies, notes): each recorded tag exists and resolves to exactly its commit.
+
+    A tag that resolves exactly to a SHA-only commit is a note: the manifest may then record it (an Owner-approved
+    manifest change), but the pin itself still agrees.
+    """
+    ok, bad, notes = [], [], []
     for comp in components(manifest):
         tags = lister(comp["repository"])
         if tags is None:
@@ -261,7 +381,8 @@ def check_tags(manifest, lister=remote_tags):
         exact = sorted(t for t, sha in tags.items() if sha == comp["commit"])
         if comp["tag"] is None:
             if exact:
-                bad.append("%s: SHA-only, but tag(s) %s resolve to exactly %s" % (comp["name"], ", ".join(exact), comp["commit"]))
+                notes.append("%s: SHA-only, but tag(s) %s now resolve to exactly %s; the manifest may record it"
+                             % (comp["name"], ", ".join(exact), comp["commit"]))
             else:
                 ok.append("%s: SHA-only, and no tag resolves to %s" % (comp["name"], comp["commit"][:12]))
         elif comp["tag"] not in tags:
@@ -270,7 +391,7 @@ def check_tags(manifest, lister=remote_tags):
             bad.append("%s: tag %s resolves to %s, not the pinned %s" % (comp["name"], comp["tag"], tags[comp["tag"]], comp["commit"]))
         else:
             ok.append("%s: tag %s resolves to exactly %s" % (comp["name"], comp["tag"], comp["commit"][:12]))
-    return ok, bad
+    return ok, bad, notes
 
 
 def main(argv=None):
@@ -294,25 +415,28 @@ def main(argv=None):
             return 2
         print(comp["commit"])
         return 0
-    ok, bad = [], []
-    for o, b in (check_gitlinks(args.root, manifest), check_workflow_refs(args.root, manifest)):
-        ok += o
-        bad += b
+    ok, bad, notes = check_gitlinks(args.root, manifest)
+    o, b = check_harness(args.root, manifest)
+    ok += o
+    bad += b
     for path in args.sdk_provenance:
         o, b = check_sdk_provenance(manifest, path)
         ok += o
         bad += b
     if args.remote:
-        o, b = check_tags(manifest)
+        o, b, n = check_tags(manifest)
         ok += o
         bad += b
+        notes += n
     for line in ok:
         print("OK          %s" % line)
+    for line in notes:
+        print("NOTE        %s" % line)
     for line in bad:
         print("DISCREPANCY %s" % line)
     mode = "enforced" if args.enforce else "report-only"
-    print("integration manifest %s: %d OK, %d discrepancies (%s)"
-          % (manifest["integration_set"]["id"], len(ok), len(bad), mode))
+    print("integration manifest %s: %d OK, %d discrepancies, %d notes (%s)"
+          % (manifest["integration_set"]["id"], len(ok), len(bad), len(notes), mode))
     return 1 if (bad and args.enforce) else 0
 
 
