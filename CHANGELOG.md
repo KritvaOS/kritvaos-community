@@ -211,6 +211,11 @@ None.
 
 ### Fixed
 
+- Recorded the owner's acceptance of PROPOSED-NEW-COMMUNITY-002
+  (kritva-program D-218, 2026-12-08) in the header of
+  `docs/architecture/CROSS_CAPABILITY_ARCHITECTURE.md`, the task
+  record and the README milestone table, which still said
+  IN_PROGRESS.
 - `scripts/progress_report.py` is again a byte-identical copy of
   the kritva-program template (kritva-program PR #314): the stale
   limit is the program's documented 60 days (D-165) instead of 14,
