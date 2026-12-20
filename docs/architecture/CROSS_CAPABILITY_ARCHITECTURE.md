@@ -1,6 +1,6 @@
 # Kritva Cross-Capability Architecture
 
-**Status:** DRAFT revision 2 for task `PROPOSED-NEW-COMMUNITY-002` (IN_PROGRESS; criteria approved by kritva-program [D-217]). Revision 2 applies the findings of the [AC-001 to AC-007 review](../../planning/milestones/V2-M1/PROPOSED-NEW-COMMUNITY-002/REVIEW.md). Not accepted, not a contract. It describes contracts owned by other repositories and changes none of them.
+**Status:** Revision 2 for task `PROPOSED-NEW-COMMUNITY-002`, ACCEPTED by the owner under kritva-program [D-218] (2026-12-08, on merge commit `31044d1`, PR #55; criteria approved by [D-217]). Revision 2 applies the findings of the [AC-001 to AC-007 review](../../planning/milestones/V2-M1/PROPOSED-NEW-COMMUNITY-002/REVIEW.md). The task is accepted; the document is not a contract. It describes contracts owned by other repositories and changes none of them.
 **Snapshot:** 2026-12-08, re-verified for revision 2. Every state below is as recorded at the commits in [section 10](#10-source-snapshot). States change; the owning repository and kritva-program are the record, and this document loses to them on any disagreement.
 
 ## 1. Purpose
@@ -196,4 +196,5 @@ Decision rows are in the program ledger [v2/DECISIONS.md](https://github.com/Kri
 [D-215]: https://github.com/KritvaOS/kritva-program/blob/9cefb6474f99d349bfc0a1ac48f93fcde5de5aaa/v2/DECISIONS.md
 [D-216]: https://github.com/KritvaOS/kritva-program/blob/9cefb6474f99d349bfc0a1ac48f93fcde5de5aaa/v2/DECISIONS.md
 [D-217]: https://github.com/KritvaOS/kritva-program/blob/9cefb6474f99d349bfc0a1ac48f93fcde5de5aaa/v2/DECISIONS.md
+[D-218]: https://github.com/KritvaOS/kritva-program/blob/783a554d619f8a09a93826269930446c3d75d5a2/v2/DECISIONS.md
 [repo-pipeline.json]: https://github.com/KritvaOS/kritva-program/blob/9cefb6474f99d349bfc0a1ac48f93fcde5de5aaa/v2/planning/repo-pipeline.json

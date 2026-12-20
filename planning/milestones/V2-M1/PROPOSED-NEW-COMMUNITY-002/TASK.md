@@ -1,6 +1,6 @@
 # PROPOSED-NEW-COMMUNITY-002: Cross-capability architecture documentation
 
-Status: IN_PROGRESS. Program planning row `PROPOSED-NEW-COMMUNITY-002` (APPROVED_PLAN, estimate 4, M1; D-109 plan register). Repository milestone: `V2-M1-COMMUNITY-001` ("Public architecture description matches the approved capability contracts."), mapped by kritva-program D-217 (2026-12-08; merged in kritva-program PR #272). The mapping is a planning allocation: the program's `milestones.json` keeps an empty task list, as its validator requires until a baselined task exists.
+Status: ACCEPTED (owner acceptance 2026-12-08, kritva-program D-218, on merge commit `31044d1`, PR #55). Program planning row `PROPOSED-NEW-COMMUNITY-002` (APPROVED_PLAN, estimate 4, M1; D-109 plan register). Repository milestone: `V2-M1-COMMUNITY-001` ("Public architecture description matches the approved capability contracts."), mapped by kritva-program D-217 (2026-12-08; merged in kritva-program PR #272). The mapping is a planning allocation: the program's `milestones.json` keeps an empty task list, as its validator requires until a baselined task exists.
 
 ## Start
 
