@@ -197,7 +197,7 @@ A run recorded in the evidence file is a fact about a commit, not acceptance. A 
 
 ## 11. Build, Test, Regression and Validation
 
-CI runs nine workflows. `make check` is a local command and is not the same as CI.
+CI runs ten workflows. `make check` is a local command and is not the same as CI.
 
 | Workflow | Trigger | What it runs |
 |---|---|---|
@@ -209,6 +209,7 @@ CI runs nine workflows. `make check` is a local command and is not the same as C
 | `progress-check` | pull requests; push to `main` | `python3 scripts/progress_report.py --check` (the progress view against its pinned snapshot; section 10) |
 | `secret-scan` | push; pull requests; manual dispatch | gitleaks |
 | `Sense-to-Motion harness` | pull requests; push to `main` | reads the D-201 pins of kritva-sense and kritva-motion from [integration/manifest.json](integration/manifest.json), checks both out at those commits and runs `make test-sense-motion` (simulation only) |
+| `codeql` | pull requests and push on `main`; weekly; manual dispatch | CodeQL code scanning of C/C++, Python and GitHub Actions in build mode `none`; the C/C++ job checks out the `core` submodule first so kritva-core's headers resolve, and leaves kritva-core's own files out of the results. Pull-request runs analyse without uploading; it replaces the repository's CodeQL default setup once the Owner turns that off (it is not a required check) |
 | `integration-manifest` | pull requests; push to `main` | the checker's unit tests, then `scripts/check_integration_manifest.py --remote` with the kritva-sdk `PROVENANCE.json` files with `--enforce`: any discrepancy in the manifest, an integration-set gitlink, the harness pins, the pinned tags or the SDK provenance fails the job; registration-only gitlinks are exempt and reported as notes (D-235) |
 
 The planning record once said Release, ASan and UBSan results were local evidence only. KOS-CI-001 (Release, ASan and UBSan in CI) is now CLOSED (kritva-program gate record C011), and the `protect-main` ruleset requires those jobs (kritva-program D-143; see the list below). A CI run is a fact about a commit, not acceptance.
