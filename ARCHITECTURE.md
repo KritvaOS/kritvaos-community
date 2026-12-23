@@ -754,6 +754,10 @@ The intended development principle is:
 
 > **Develop in simulation → Validate → Deploy to the physical robot**
 
+The list above is the long-term vision, not what exists. Today `kritva-sim` holds the simulation artifact and scenario record contracts and their conformance suite only (D-206, D-208).
+
+**Scenario record exporter: ownership (Owner decision of 2026-12-22, audit finding KCI-SIM-07).** The Owner's decision reads: "Keep Sim responsible for contracts/conformance and Community for the exporter." The exporter that produces scenario records for the simulated slice is this repository's responsibility. `kritva-sim` provides the contracts those records must satisfy and the conformance rules they must pass, and adds no runtime code for the exporter. This records ownership only: no exporter exists yet, and its design, the slice's host and its pass criteria are not decided here. The integration manifest, the submodule pointers and the workflows are unchanged, and the `sim` submodule stays registration-only.
+
 ---
 
 ## 17. Kritva SDK

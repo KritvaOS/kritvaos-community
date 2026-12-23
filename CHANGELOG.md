@@ -143,6 +143,12 @@ architecture, hardware, verification, and breaking changes.
 - Refreshed `docs/architecture/REPOSITORY_ARCHITECTURE.md` to the
   repository model in use: this integration repository with pinned
   submodules and separate program repositories (#58).
+- Recorded in `ARCHITECTURE.md` section 16 that the scenario record
+  exporter for the simulated slice is this repository's
+  responsibility, with `kritva-sim` providing the contracts and
+  conformance rules its records must satisfy (Owner decision of
+  2026-12-22, audit finding KCI-SIM-07). Ownership only; no exporter
+  is built and no manifest, pointer or workflow changes.
 
 ### Toolchain
 
