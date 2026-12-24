@@ -1,0 +1,209 @@
+#==============================================================================
+# Copyright (c) 2026 Kritva Robotics Private Limited.
+# SPDX-License-Identifier: Apache-2.0
+#
+# File        : integration-set.yml
+# Description : Integration set IS-001 (Core, Sense, Motion): each tested at its pin, then the chain and its breaks
+#
+# Component   : Infrastructure
+# Module      : CI
+# Layer       : Development Infrastructure
+#
+# Requirements: CI-001; audit finding KCI-X-03
+# API         : GitHub Actions workflow
+#
+# Author      : KritvaOS
+# Created     : 24-12-2026
+#==============================================================================
+
+# Integration set IS-001 of integration/manifest.json (kritva-program D-235): Core, Sense and Motion, as the
+# Owner chose for the first integration job (2026-12-24). Every pin is read from the manifest; this workflow
+# changes no pin, no gitlink and no other repository. It is not a required check.
+#
+# What it runs:
+#   - kritva-sense and kritva-motion: each repository's own test targets at its pinned commit.
+#   - The chain: the Sense-to-Motion harness with its negative controls, then a deliberate break (a checkout at
+#     the wrong commit) that must make the harness fail.
+#   - kritva-core: configure, build and the CTest suite at the pinned gitlink, nightly and on request only; the
+#     same build runs on every pull request in ci.yml (Build and Test).
+# Simulation and build only: no hardware, no physical or safety validation, and no readiness claim (DEP-004).
+# Core does not exchange data with Sense or Motion at these pins, so no Core-to-Sense or Core-to-Motion step exists.
+
+name: Integration set
+
+on:
+  schedule:
+    - cron: "23 2 * * *"
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: integration-set-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sense:
+    name: kritva-sense tests at its pin
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+
+      - name: Read the Sense pin from the integration manifest
+        id: pins
+        run: echo "sense=$(python3 scripts/check_integration_manifest.py --print-pin sense)" >> "$GITHUB_OUTPUT"
+
+      - name: Check out kritva-sense at its pin
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          repository: KritvaOS/kritva-sense
+          ref: ${{ steps.pins.outputs.sense }}
+          path: _pinned/sense
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.12.16"
+
+      - name: Confirm the checkout is at the pin
+        run: test "$(git -C _pinned/sense rev-parse HEAD)" = "${{ steps.pins.outputs.sense }}"
+
+      # Sense's own unit, packaging and security tests (its make test-unit) at the pinned commit. The
+      # integration and regression targets exit 3 (NOT_IMPLEMENTED) at this commit, so they are not run.
+      - name: Run kritva-sense test-unit
+        run: make -C _pinned/sense test-unit
+
+  motion:
+    name: kritva-motion tests at its pin
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+
+      - name: Read the Motion pin from the integration manifest
+        id: pins
+        run: echo "motion=$(python3 scripts/check_integration_manifest.py --print-pin motion)" >> "$GITHUB_OUTPUT"
+
+      - name: Check out kritva-motion at its pin
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          repository: KritvaOS/kritva-motion
+          ref: ${{ steps.pins.outputs.motion }}
+          path: _pinned/motion
+          persist-credentials: false
+
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.12.16"
+
+      - name: Confirm the checkout is at the pin
+        run: test "$(git -C _pinned/motion rev-parse HEAD)" = "${{ steps.pins.outputs.motion }}"
+
+      # Motion's own pinned test dependencies (exact versions, test-only), installed as Motion's own CI does.
+      - name: Install kritva-motion test dependencies
+        run: python3 -m pip install -r _pinned/motion/requirements-test.txt
+
+      # Motion's own unit, integration and regression gates (its make test) at the pinned commit.
+      - name: Run kritva-motion test
+        run: make -C _pinned/motion test
+
+  chain:
+    name: Sense-to-Motion chain and its breaks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+
+      - name: Read the pins from the integration manifest
+        id: pins
+        run: |
+          echo "sense=$(python3 scripts/check_integration_manifest.py --print-pin sense)" >> "$GITHUB_OUTPUT"
+          echo "motion=$(python3 scripts/check_integration_manifest.py --print-pin motion)" >> "$GITHUB_OUTPUT"
+
+      - name: Check out kritva-sense at its pin
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          repository: KritvaOS/kritva-sense
+          ref: ${{ steps.pins.outputs.sense }}
+          path: _pinned/sense
+          persist-credentials: false
+
+      - name: Check out kritva-motion at its pin
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          repository: KritvaOS/kritva-motion
+          ref: ${{ steps.pins.outputs.motion }}
+          path: _pinned/motion
+          persist-credentials: false
+
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.12.16"
+
+      # The harness and its negative controls: an invalid, stale or other-version Sense sample issues no
+      # command; a command over Motion's joint limit is refused; a checkout at the wrong commit is reported.
+      - name: Run the chain with its negative controls
+        env:
+          KRITVA_SENSE_DIR: ${{ github.workspace }}/_pinned/sense
+          KRITVA_MOTION_DIR: ${{ github.workspace }}/_pinned/motion
+        run: make test-sense-motion
+
+      # A deliberate break: the Motion checkout is replaced by one at another commit. The harness must fail;
+      # if it passes, this step fails the job.
+      - name: Deliberate break, the harness must fail
+        env:
+          KRITVA_SENSE_DIR: ${{ github.workspace }}/_pinned/sense
+          KRITVA_MOTION_DIR: ${{ github.workspace }}/_pinned/sense
+        run: |
+          if make test-sense-motion > break.log 2>&1; then
+            cat break.log
+            echo "::error::the harness passed with Motion at the wrong commit"
+            exit 1
+          fi
+          grep -F "the pin is ${{ steps.pins.outputs.motion }}" break.log
+          echo "The harness failed as expected with Motion at the wrong commit."
+
+  core:
+    name: kritva-core build and tests at its pin
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+
+      - name: Confirm the core gitlink is the integration-set pin
+        run: |
+          pin="$(python3 scripts/check_integration_manifest.py --print-pin core)"
+          link="$(git ls-tree HEAD core | awk '{print $3}')"
+          echo "pin $pin, gitlink $link"
+          test "$pin" = "$link"
+
+      - name: Fetch the core submodule
+        run: git submodule update --init --recursive -- core
+
+      - name: Build KritvaOS development container
+        run: docker build -f .devcontainer/Dockerfile -t kritvaos-dev:0.1 .
+
+      - name: Configure (Debug)
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" \
+            -v "${{ github.workspace }}:/workspaces/KritvaOS" -w /workspaces/KritvaOS \
+            kritvaos-dev:0.1 cmake --preset debug
+
+      - name: Build
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" \
+            -v "${{ github.workspace }}:/workspaces/KritvaOS" -w /workspaces/KritvaOS \
+            kritvaos-dev:0.1 cmake --build build/debug
+
+      - name: Test (CTest)
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" \
+            -v "${{ github.workspace }}:/workspaces/KritvaOS" -w /workspaces/KritvaOS \
+            kritvaos-dev:0.1 ctest --test-dir build/debug --output-on-failure

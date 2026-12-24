@@ -197,7 +197,7 @@ A run recorded in the evidence file is a fact about a commit, not acceptance. A 
 
 ## 11. Build, Test, Regression and Validation
 
-CI runs nine workflows. `make check` is a local command and is not the same as CI.
+CI runs ten workflows. `make check` is a local command and is not the same as CI.
 
 | Workflow | Trigger | What it runs |
 |---|---|---|
@@ -209,11 +209,12 @@ CI runs nine workflows. `make check` is a local command and is not the same as C
 | `progress-check` | pull requests; push to `main` | `python3 scripts/progress_report.py --check` (the progress view against its pinned snapshot; section 10) |
 | `secret-scan` | push; pull requests; manual dispatch | gitleaks |
 | `Sense-to-Motion harness` | pull requests; push to `main` | reads the D-201 pins of kritva-sense and kritva-motion from [integration/manifest.json](integration/manifest.json), checks both out at those commits and runs `make test-sense-motion` (simulation only) |
+| `Integration set` | pull requests; push to `main`; nightly; manual dispatch | integration set IS-001 at the pins in [integration/manifest.json](integration/manifest.json), as the Owner chose for the first integration job (KCI-X-03, 2026-12-24): kritva-sense `make test-unit` and kritva-motion `make test` at their pins; the Sense-to-Motion chain with its negative controls (`make test-sense-motion`); a deliberate break (Motion at the wrong commit) that must fail the harness; and, nightly or on request only, the kritva-core Debug build and `ctest` at the pinned gitlink. Simulation and build only: Core exchanges no data with Sense or Motion at these pins, so no step connects them, and no hardware, safety or readiness claim is made |
 | `integration-manifest` | pull requests; push to `main` | the checker's unit tests, then `scripts/check_integration_manifest.py --remote` with the kritva-sdk `PROVENANCE.json` files with `--enforce`: any discrepancy in the manifest, an integration-set gitlink, the harness pins, the pinned tags or the SDK provenance fails the job; registration-only gitlinks are exempt and reported as notes (D-235) |
 
 The planning record once said Release, ASan and UBSan results were local evidence only. KOS-CI-001 (Release, ASan and UBSan in CI) is now CLOSED (kritva-program gate record C011), and the `protect-main` ruleset requires those jobs (kritva-program D-143; see the list below). A CI run is a fact about a commit, not acceptance.
 
-**Required checks.** The `protect-main` ruleset requires these status checks on `main` (read from the GitHub API on 2026-12-21): `source-header-check`, `status-report-check`, `secret-scan`, `commit-message-check`, `progress-check`, `readme-check`, `Build and Test (asan)`, `Build and Test (ubsan)`, `Toolchain Validation`, `Build and Test`, `Build and Test (release)`, `Integration manifest`. It also requires Code Owner review and resolved review threads. `Sense-to-Motion harness` is not a required check. `python3 scripts/check_readme_facts.py --print-required-checks` regenerates this sentence from the API and `python3 scripts/check_readme_facts.py --live` fails when it differs from the ruleset; CI runs only the offline checks, so after a ruleset change this list is updated by hand from that command.
+**Required checks.** The `protect-main` ruleset requires these status checks on `main` (read from the GitHub API on 2026-12-21): `source-header-check`, `status-report-check`, `secret-scan`, `commit-message-check`, `progress-check`, `readme-check`, `Build and Test (asan)`, `Build and Test (ubsan)`, `Toolchain Validation`, `Build and Test`, `Build and Test (release)`, `Integration manifest`. It also requires Code Owner review and resolved review threads. `Sense-to-Motion harness` and `Integration set` are not required checks. `python3 scripts/check_readme_facts.py --print-required-checks` regenerates this sentence from the API and `python3 scripts/check_readme_facts.py --live` fails when it differs from the ruleset; CI runs only the offline checks, so after a ruleset change this list is updated by hand from that command.
 
 | Command | Effect | Notes |
 |---|---|---|

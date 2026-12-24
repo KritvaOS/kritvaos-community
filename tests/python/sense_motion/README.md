@@ -49,4 +49,31 @@ Seed 7 `imu.base` gives a first sample with `gyro_z` -0.501137 rad/s. The policy
 when `|gyro_z| >= 0.5` (the boundary value acts). The command completes with `DURATION_ELAPSED` on the simulator,
 and replaying the journal reproduces the command record.
 
+## Negative controls and the integration set (KCI-X-03)
+
+[test_negative_controls.py](test_negative_controls.py) breaks one link at a time and checks that the chain stops
+or the run fails. Before the policy looks at a sample, the harness consumer calls Sense's own `usability()` (Sense
+contract section 6.1) with a 100 ms freshness limit; the positive control shows a fresh, valid sample still issues
+the command.
+
+| Break | Expected result |
+|---|---|
+| Stale sample (older than 100 ms) | `STALE_DATA`; no command, no event |
+| Sample the producer marked `INVALID` | not usable; no command, no event |
+| Sample with a required measurement removed | not conformant; no command, no event |
+| Sample on another Sense contract version | `UNSUPPORTED_CONTRACT_VERSION`; no command, no event |
+| `SET_VELOCITY` 2.0 rad/s, over the joint's 1.0 rad/s limit | Motion admission refuses it (`LIMIT_VELOCITY`); no command is created |
+| Motion checkout at another commit | the pin check reports it, so the run fails |
+
+The `Integration set` workflow ([.github/workflows/integration-set.yml](../../../.github/workflows/integration-set.yml))
+runs integration set IS-001 of the manifest, as the Owner chose for the first integration job (2026-12-24): Sense's
+`make test-unit` and Motion's `make test` at their pins, this harness with the controls above, a deliberate break
+in CI (Motion pointed at a checkout at the wrong commit) that must make the harness fail, and, nightly or on
+request, the kritva-core Debug build and CTest suite at the pinned gitlink. It is not a required check.
+
+What it does not cover: Core exchanges no data with Sense or Motion at these pins (no transport exists yet), so
+no step connects Core to the other two; the policy is the harness's own; Mind, Skill, Sim and the SDK are not in
+the integration set. A pass is a software and simulation fact about these pins, not hardware, safety or
+readiness evidence.
+
 Changing a pin needs a decision in kritva-program and an update to `pins.py`, the workflow and this file together.
