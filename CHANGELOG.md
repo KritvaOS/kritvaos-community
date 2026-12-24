@@ -10,6 +10,8 @@ architecture, hardware, verification, and breaking changes.
 
 ### Added
 
+- Integration set workflow (`.github/workflows/integration-set.yml`, audit finding KCI-X-03): integration set IS-001 (Core, Sense, Motion, the Owner's choice of 2026-12-24) at the pins in `integration/manifest.json`. It runs kritva-sense `make test-unit` and kritva-motion `make test` at their pins, the Sense-to-Motion harness with new negative controls (`tests/python/sense_motion/test_negative_controls.py`: stale, producer-invalid, non-conformant and other-version samples issue no command; a command over Motion's joint limit is refused; a checkout at the wrong commit fails), a deliberate break that must fail the harness, and nightly or on request the kritva-core Debug build and CTest suite at the pinned gitlink. The harness gains `usable()`, `Run.act_if_usable()` and `Run.submit_velocity()`; its existing tests are unchanged. Not a required check. No pin, gitlink or other repository changes. Simulation and build only; Core exchanges no data with Sense or Motion at these pins, so no step connects them.
+
 #### Platform Architecture
 
 - Established Kritva as an Open Robotic Computing Platform.

@@ -71,6 +71,20 @@ def gyro_z(sample):
     return sample["measurements"]["gyro_z"]["value"]
 
 
+# The consumer side of the Sense contract (section 6.1): before the policy looks at a sample, Sense's own
+# usability() decides whether the sample may be used at all. This is the real Sense consumer interface, not a
+# stand-in; the clock is the generator's ("monotonic").
+CLOCK = "monotonic"
+MAX_AGE_NS = 100_000_000   # 100 ms: the oldest sample the harness consumer accepts
+
+
+def usable(m, sample, now_ns, max_age_ns=MAX_AGE_NS):
+    """(usable, violation codes) from the pinned Sense validator's usability(). Only VALID, conformant, fresh
+    samples are usable; anything else issues no command."""
+    ok, violations = m["validator"].usability(sample, now_ns, CLOCK, max_age_ns)
+    return ok, [v.code for v in violations]
+
+
 def policy(sample):
     """The velocity the policy asks for, or None. It acts when |gyro_z| >= THRESHOLD (the boundary acts)."""
     return COMMAND_VELOCITY if abs(gyro_z(sample)) >= THRESHOLD else None
@@ -110,6 +124,20 @@ class Run:
         res = self.driver.submit(CLIENT, cmd, now_ms, self.utc(now_ms))
         assert res.admission.accepted, res.admission
         return res.command_id
+
+    def act_if_usable(self, sample, request_id, now_ms, now_ns, max_age_ns=MAX_AGE_NS):
+        """Check the sample with Sense's usability() first, then apply the policy. Returns (command id or None,
+        violation codes). A sample that is not usable never reaches the policy or Motion."""
+        ok, codes = usable(self.m, sample, now_ns, max_age_ns)
+        if not ok:
+            return None, codes
+        return self.act(sample, request_id, now_ms), []
+
+    def submit_velocity(self, velocity, request_id, now_ms):
+        """Submit a SET_VELOCITY command directly, without the policy, and return Motion's admission result.
+        Used by the negative control that checks Motion's own limits refuse an out-of-range command."""
+        cmd = self.m["S"].vel_cmd(vel=velocity, jid=JOINT, duration=DURATION_MS, client_request_id=request_id)
+        return self.driver.submit(CLIENT, cmd, now_ms, self.utc(now_ms))
 
     def advance(self, until_ms, step_ms=10, start_ms=0):
         for t in range(start_ms, until_ms + 1, step_ms):
