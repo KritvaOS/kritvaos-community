@@ -105,6 +105,10 @@ jobs:
       - name: Confirm the checkout is at the pin
         run: test "$(git -C _pinned/motion rev-parse HEAD)" = "${{ steps.pins.outputs.motion }}"
 
+      # Motion's own pinned test dependencies (exact versions, test-only), installed as Motion's own CI does.
+      - name: Install kritva-motion test dependencies
+        run: python3 -m pip install -r _pinned/motion/requirements-test.txt
+
       # Motion's own unit, integration and regression gates (its make test) at the pinned commit.
       - name: Run kritva-motion test
         run: make -C _pinned/motion test
