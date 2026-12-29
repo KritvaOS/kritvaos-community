@@ -89,6 +89,8 @@ architecture, hardware, verification, and breaking changes.
 
 ### Changed
 
+- README section 12 states that the repository is not open to outside contributors yet and will not be in 2027 unless the owner decides otherwise (owner decision of 2026-12-29), and what would come with opening it (audit findings KCI-COMM-06 and KCI-COMM-03).
+
 #### Platform Positioning
 
 - Expanded Kritva positioning from a humanoid robotics operating
