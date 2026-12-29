@@ -19,11 +19,37 @@ name: KritvaOS CI
 
 on:
   push:
+    paths-ignore:
+      - '**/*.md'
+      - '**/*.rst'
+      - '**/*.adoc'
+      - '**/*.txt'
+      - 'README*'
+      - 'docs/**'
+      - 'doc/**'
+      - 'documentation/**'
+      - 'architecture/**'
+      - 'planning/**'
+      - 'audit/**'
+      - 'status/**'
     branches:
       - main
       - master
       - develop
   pull_request:
+    paths-ignore:
+      - '**/*.md'
+      - '**/*.rst'
+      - '**/*.adoc'
+      - '**/*.txt'
+      - 'README*'
+      - 'docs/**'
+      - 'doc/**'
+      - 'documentation/**'
+      - 'architecture/**'
+      - 'planning/**'
+      - 'audit/**'
+      - 'status/**'
     branches:
       - main
       - master
