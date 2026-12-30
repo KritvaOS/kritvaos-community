@@ -252,3 +252,5 @@ jobs:
           path: manual-validation.json
           if-no-files-found: error
           retention-days: 90
+      - name: Fail unless every selected part passed
+        run: jq -e '.result | startswith("PASSED")' manual-validation.json
