@@ -279,10 +279,10 @@ pre-pr: check status ## Run checks and show repository status
 # fetches or installs anything. Not mirrored: secret-scan (gitleaks), the toolchain validation (it runs in the development container) and the matrix variants.
 # PREFLIGHT_BASE is the branch the commits are compared with; run "git fetch origin" first.
 # PREFLIGHT_SKIP_BUILD=1 leaves out the build and test step (the pre-push hook does this for pushes that change no code).
-.PHONY: preflight preflight-commits conflict-markers action-pins readme-test commit-tests progress-check integration-manifest-check integration-manifest-test status-tests status-facts-check status-schema-check build-test hooks-install preflight-hook-on preflight-hook-off
+.PHONY: preflight preflight-commits ci-policy-test ci-policy-check conflict-markers action-pins readme-test commit-tests progress-check integration-manifest-check integration-manifest-test status-tests status-facts-check status-schema-check build-test hooks-install preflight-hook-on preflight-hook-off
 
 PREFLIGHT_BASE ?= origin/main
-PREFLIGHT_STEPS := check check-readme readme-test commit-tests preflight-commits conflict-markers action-pins progress-check status-tests status-facts-check status-schema-check integration-manifest-test integration-manifest-check build-test
+PREFLIGHT_STEPS := ci-policy-test ci-policy-check check check-readme readme-test commit-tests preflight-commits conflict-markers action-pins progress-check status-tests status-facts-check status-schema-check integration-manifest-test integration-manifest-check build-test
 
 preflight: ## Run the CI checks locally and report every failure (PREFLIGHT_BASE=origin/main)
 	@fail=""; \
@@ -317,22 +317,28 @@ commit-tests: ## Run the commit checker and conflict-marker checker unit tests (
 	@$(PYTHON) -m unittest discover -s tests/commit_message_check
 	@$(PYTHON) scripts/security/test_check_conflict_markers.py
 
-readme-test: ## Run the README checker unit tests (same as the readme-check workflow)
+ci-policy-test: ## Run the CI policy checker unit tests (needs PyYAML: scripts/ci/requirements-ci.txt)
+	@$(PYTHON) -m unittest discover -s tests/ci_policy
+
+ci-policy-check: ## Check that only light workflows start by themselves (kritva-standard ci/CI_POLICY.md)
+	@$(PYTHON) scripts/ci/check_ci_policy.py
+
+readme-test: ## Run the README checker unit tests
 	@$(PYTHON) -m unittest discover -s tests/readme_check
 
-progress-check: ## Check the progress report against its snapshot (same as the progress-check workflow)
+progress-check: ## Check the progress report against its snapshot
 	@$(PYTHON) scripts/progress_report.py --check
 
 integration-manifest-check: ## Enforced check of the gitlinks and harness pins against integration/manifest.json (D-235); fails on a discrepancy, registration-only gitlinks are exempt
 	@$(PYTHON) scripts/check_integration_manifest.py --enforce
 
-integration-manifest-test: ## Run the integration manifest checker tests (same as the integration-manifest workflow)
+integration-manifest-test: ## Run the integration manifest checker tests (same as the light check in CI)
 	@$(PYTHON) -m unittest discover -s tests/python/integration_manifest -p 'test_*.py'
 
-status-tests: ## Run the status generator tests (same as the status-report workflow)
+status-tests: ## Run the status generator tests
 	@$(PYTHON) -m unittest scripts/test_gen_status.py
 
-status-facts-check: ## Check status facts against the planning records (same as the status-report workflow)
+status-facts-check: ## Check status facts against the planning records
 	@$(PYTHON) scripts/gen_status.py --check-facts
 
 status-schema-check: ## Check the vendored schema hash and validate status/status.json (needs jsonschema 4.26.0, as CI installs)
@@ -400,6 +406,14 @@ test-unit: build ## Unit tests: this repository's CTest tests named *_unit, *_hy
 .PHONY: test-integration
 test-integration: build ## Integration tests: this repository's CTest tests named *_integration, *_system or *_sanity
 	$(CTEST_DEBUG) -R '$(INTEGRATION_TESTS)'
+
+# Leaves out Core's own tests: building them takes a third of the time, and KritvaOS CI runs them.
+.PHONY: test-light
+test-light: ## Debug build and this repository's CTest tests, without Core's own (what the light check in CI runs; writes build/light)
+	@test -f core/CMakeLists.txt || { echo "[test-light] The core submodule is not checked out. Run: make submodules"; exit 1; }
+	cmake --preset debug -B build/light
+	cmake --build build/light --target tests/all examples/all
+	ctest --test-dir build/light --output-on-failure --no-tests=error --parallel 4 -E '^kritva_core_'
 
 .PHONY: test-regression
 test-regression: ## Regression tests (NOT_IMPLEMENTED: exits 3; no regression inventory or golden data exist here)
