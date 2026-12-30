@@ -68,8 +68,8 @@ the command.
 The `Integration set` workflow ([.github/workflows/integration-set.yml](../../../.github/workflows/integration-set.yml))
 runs integration set IS-001 of the manifest, as the Owner chose for the first integration job (2026-12-24): Sense's
 `make test-unit` and Motion's `make test` at their pins, this harness with the controls above, a deliberate break
-in CI (Motion pointed at a checkout at the wrong commit) that must make the harness fail, and, nightly or on
-request, the kritva-core Debug build and CTest suite at the pinned gitlink. It is not a required check.
+in CI (Motion pointed at a checkout at the wrong commit) that must make the harness fail, and the
+kritva-core Debug build and CTest suite at the pinned gitlink. It is started by hand and is not a required check.
 
 What it does not cover: Core exchanges no data with Sense or Motion at these pins (no transport exists yet), so
 no step connects Core to the other two; the policy is the harness's own; Mind, Skill, Sim and the SDK are not in

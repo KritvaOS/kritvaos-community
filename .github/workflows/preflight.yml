@@ -1,0 +1,143 @@
+#==============================================================================
+# Copyright (c) 2026 Kritva Robotics Private Limited.
+# SPDX-License-Identifier: Apache-2.0
+#
+# File        : preflight.yml
+# Description : Light checks of every pull request and every push to main, in one job
+#
+# Component   : Infrastructure
+# Module      : CI
+# Layer       : Development Infrastructure
+#
+# Requirements: kritva-standard ci/CI_POLICY.md (approved 2026-12-30)
+# API         : GitHub Actions workflow
+#
+# Author      : KritvaOS
+# Created     : 30-12-2026
+#==============================================================================
+
+# Joins the former workflows Source Header Check, Status Report Check, readme-check, progress-check and
+# integration-manifest, the light parts of KritvaOS CI (Makefile gate targets, clang-format ratchet), and a Debug
+# build with this repository's own CTest tests.
+#
+# The build uses the compiler and CMake of the runner, not the development container: building that container
+# takes 1 to 15 minutes. So this is a light check, not the evidence for a task. KritvaOS CI, started by hand,
+# builds and tests in the container: Debug with Core's tests, Release, ASan and UBSan.
+#
+# There is no path filter and no condition on the job, on purpose: a required check that is filtered out stays
+# pending for ever, and one that is skipped counts as passed. scripts/ci/check_ci_policy.py keeps it that way.
+name: Preflight
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Bash with "pipefail". Without it, a failed command before a pipe would pass.
+defaults:
+  run:
+    shell: bash
+
+# A new push to a pull request replaces the run of the push before it.
+concurrency:
+  group: preflight-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  light:
+    # This name is the status check to require. Changing it breaks the main ruleset.
+    name: Preflight (light)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      # kritva-sdk is read only for its PROVENANCE.json files; nothing from it is built or run.
+      - name: Check out kritva-sdk (read-only, for its PROVENANCE.json files)
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          repository: KritvaOS/kritva-sdk
+          path: _sdk
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.12.16"
+      - name: Install the schema validator and the YAML parser
+        run: |
+          python3 -m pip install --disable-pip-version-check --no-deps --require-hashes -r scripts/ci/requirements-status.txt
+          python3 -m pip install --disable-pip-version-check --no-deps --require-hashes -r scripts/ci/requirements-ci.txt
+
+      # Every part runs, also after another one failed, so that one run shows all problems.
+      - name: CI policy
+        id: ci-policy
+        if: ${{ !cancelled() }}
+        run: make -k ci-policy-test ci-policy-check
+      - name: Source headers
+        id: source-headers
+        if: ${{ !cancelled() }}
+        run: make header-check
+      - name: README
+        id: readme
+        if: ${{ !cancelled() }}
+        run: make -k readme-test check-readme
+      - name: Status and progress reports
+        id: status
+        if: ${{ !cancelled() }}
+        run: make -k status-tests status-facts-check status-schema-check progress-check
+      - name: Makefile gate targets
+        id: make-targets
+        if: ${{ !cancelled() }}
+        run: make make-targets-test
+      - name: Integration manifest (enforced)
+        id: integration-manifest
+        if: ${{ !cancelled() }}
+        run: |
+          failed=0
+          make integration-manifest-test || failed=1
+          python3 scripts/check_integration_manifest.py --enforce --remote \
+            --sdk-provenance _sdk/src/kritva_sdk/_schemas/sense/PROVENANCE.json \
+            --sdk-provenance _sdk/tests/data/sense/PROVENANCE.json \
+            --sdk-provenance _sdk/tests/data/stream/PROVENANCE.json \
+            --sdk-provenance _sdk/tests/data/frame_graph/PROVENANCE.json || failed=1
+          exit "$failed"
+      - name: Format (clang-format 18 ratchet)
+        id: format
+        if: ${{ !cancelled() }}
+        run: make format-check
+      # Only core is built; the other submodules have no top-level CMakeLists.txt (D-142).
+      - name: Fetch the core submodule
+        id: core
+        if: ${{ !cancelled() }}
+        run: git submodule update --init --recursive -- core
+      - name: Debug build and this repository's tests
+        id: build-and-test
+        if: ${{ !cancelled() && steps.core.outcome == 'success' }}
+        run: |
+          c++ --version | head -1
+          cmake --version | head -1
+          make test-light
+      - name: The checks changed no tracked file
+        id: tree-unchanged
+        if: ${{ !cancelled() }}
+        run: git diff --exit-code --stat
+
+      - name: Result by part
+        if: ${{ !cancelled() }}
+        env:
+          STEPS: ${{ toJSON(steps) }}
+        run: |
+          {
+            echo "## Preflight (light)"
+            echo
+            echo "| Part | Result |"
+            echo "|---|---|"
+            jq -r 'to_entries[] | "| \(.key) | \({success: "passed", failure: "**FAILED**"}[.value.outcome] // "**NOT RUN**") |"' <<< "$STEPS"
+            echo
+            echo "**Not run here**, started by hand on the final commit when the change needs it:"
+            echo "- \`KritvaOS CI\`: the development container, Core's tests, and the Release, ASan and UBSan builds."
+            echo "- \`Integration set\` and \`Sense-to-Motion harness\`: kritva-sense and kritva-motion at their pins."
+          } | tee -a "$GITHUB_STEP_SUMMARY"

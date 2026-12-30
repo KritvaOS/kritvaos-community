@@ -15,23 +15,38 @@
 # Author      : KritvaOS
 # Created     : 06-12-2026
 #==============================================================================
+# Started by hand only (kritva-standard ci/CI_POLICY.md). The Integration set runs the same harness.
 name: Sense-to-Motion harness
+run-name: "Manual: Sense-to-Motion harness @ ${{ inputs.commit || github.sha }}"
 
 on:
-  pull_request:
-  push:
-    branches: [main]
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: Full commit SHA to test. Empty means the head of the branch chosen above
+        type: string
+        default: ""
 
 permissions:
   contents: read
 
 jobs:
   sense-motion:
-    name: Sense-to-Motion harness (simulation only)
+    name: Manual / community integration (Sense-to-Motion harness, simulation only) @ ${{ inputs.commit || github.sha }}
+    env:
+      SELECTED_SHA: ${{ inputs.commit || github.sha }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ inputs.commit || github.sha }}
+
+      - name: Confirm the commit
+        run: |
+          echo "selected: $SELECTED_SHA"
+          echo "checkout: $(git rev-parse HEAD)"
+          test "$(git rev-parse HEAD)" = "$SELECTED_SHA"
 
       # The pins are D-201: Sense v0.2.0 and the Motion v0.1.0 preview tag (D-190). Since D-235 they are read from
       # the integration set in integration/manifest.json, and they are checked again by the harness itself

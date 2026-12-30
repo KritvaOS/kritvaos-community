@@ -34,7 +34,7 @@ The toolchain baseline in [manifest.json](manifest.json) describes CI once these
 | TX-05 | Platform coverage of the hashes in kritva-skill's `tests/contract/requirements.txt` | It records one file hash per package (the Linux CPython 3.12 wheels), so it installs only on that platform | Exact versions and hashes; the CI platform matches. The other repositories record every published file's hash |
 | TX-06 | The gitleaks hash | The release publishes one tarball per platform; only the Linux x64 one is used | Version 8.18.4 and the SHA-256 of that tarball |
 | TX-07 | The tag check of the integration manifest | It reads the pinned repositories' tags with `git ls-remote`, so it needs GitHub to be reachable | Nothing is fetched into a build; an unreachable remote fails the check rather than passing it |
-| TX-08 | Two runner releases in use | kritvaos-community's build, Toolchain Validation and harness jobs run on `ubuntu-24.04`; every other job runs on `ubuntu-26.04`. Moving either changes what CI builds | Recorded, not changed; choosing one release is an Owner decision |
+| TX-08 | Two runner releases in use | kritvaos-community's builds, toolchain validation, integration jobs and light check (`Preflight`) run on `ubuntu-24.04`; every other job runs on `ubuntu-26.04`. The light check builds with the runner's own compiler and CMake (TX-02, TX-03), not in the development container. Moving either changes what CI builds | Recorded, not changed; choosing one release is an Owner decision |
 
 ## Not covered yet
 
