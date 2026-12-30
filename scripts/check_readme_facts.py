@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Kritva Robotics Private Limited.
-# SPDX-License-Identifier: Apache-2.0
 #
 # File        : check_readme_facts.py
 # Description : Checks the README's CI workflow count, workflow table and required-check list against the repository.
