@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # File        : commit-message-check.yml
-# Description : GitHub Actions check of commit messages: no AI session trailers, the D-053 commit format, and the DCO sign-off (D-141); no merge-conflict markers in changed files; every action pinned to a commit SHA
+# Description : GitHub Actions check of commit messages: no AI session trailers and the D-053 commit format; no merge-conflict markers in changed files; every action pinned to a commit SHA
 #
 # Component   : Infrastructure
 # Module      : Repository Security Controls
@@ -41,13 +41,14 @@ jobs:
         run: python3 scripts/security/check_commit_messages.py --range "origin/${{ github.base_ref }}..HEAD"
       - name: Check the commit format (D-053, adopted under D-061)
         run: python3 scripts/security/check_commit_format.py --range "origin/${{ github.base_ref }}..HEAD"
-      # Before the DCO step, so a missing sign-off does not hide the result of this check.
       - name: Test the action-pin checker
         run: python3 scripts/security/test_check_action_pins.py -v
       - name: Check that every action is pinned to a commit SHA
         run: python3 scripts/security/check_action_pins.py .github
-      - name: Check the DCO sign-off (D-140, enforced under D-141)
-        run: python3 scripts/security/check_dco_signoff.py --range "origin/${{ github.base_ref }}..HEAD"
+      # The DCO sign-off step is paused while the repository is closed to outside contributors
+      # (Owner, 2026-12-30). It comes back, unchanged, before outside contributions open:
+      #   - name: Check the DCO sign-off (D-140)
+      #     run: python3 scripts/security/check_dco_signoff.py --range "origin/${{ github.base_ref }}..HEAD"
       - name: Test the conflict-marker checker
         run: python3 scripts/security/test_check_conflict_markers.py -v
       - name: Check changed files for merge-conflict markers

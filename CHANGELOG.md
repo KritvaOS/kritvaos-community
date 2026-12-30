@@ -8,6 +8,10 @@ architecture, hardware, verification, and breaking changes.
 
 ## [Unreleased]
 
+### Changed
+
+- The DCO sign-off check is paused while the repository is closed to outside contributors (Owner, 2026-12-30): `commit-message-check` and `make preflight` no longer run `scripts/security/check_dco_signoff.py`, and commits need no `Signed-off-by:` line. The checker, its tests and the DCO terms in `CONTRIBUTING.md` stay; the check comes back before outside contributions open. The `commit-message-check` job and its name are unchanged.
+
 ### Added
 
 - Light automatic CI (Kritva CI policy, kritva-standard `ci/CI_POLICY.md`, approved by the Owner on 2026-12-30): one workflow, `Preflight`, with the check `Preflight (light)`, replaces `Source Header Check`, `Status Report Check`, `readme-check`, `progress-check` and `integration-manifest`, runs the Makefile gate-target test and the clang-format ratchet of `KritvaOS CI`, and builds and runs this repository's own CTest tests in Debug (`make test-light`, on the runner's compiler). `KritvaOS CI`, `Integration set` and `Sense-to-Motion harness` no longer start on pull requests and pushes: they are started by hand on one exact commit, and the nightly run of `Integration set` ends (Owner's decision of 2026-12-30). `scripts/ci/check_ci_policy.py` (`make ci-policy-check`) fails when a workflow gets another automatic trigger. No test, script or pin changes.
