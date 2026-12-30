@@ -619,7 +619,7 @@ make ci
 
 for the standard CI validation path.
 
-Before you push, run `git fetch origin` and `make preflight`. It runs the header check (`make check`), the README check and its tests, the commit checker tests, the commit checks (including the DCO sign-off) over your branch commits, the merge-conflict-marker check over the files your branch changes, the progress report check, the status generator tests, the status facts check, the status schema check, the CMake debug build with CTest (`make build-test`, which needs `cmake` and the `core` submodule) and the Makefile gate-target test (`make make-targets-test`). It keeps going after a failure and lists every failed step. `make hooks-install` (once per clone) makes `git push` run it; `make preflight-hook-off` turns that off in a clone and `git push --no-verify` skips it once. The hook leaves out the build and test step when the push changes only documentation, planning, status, scripts or hooks. It does not run `secret-scan`, it uses your local compiler, and it does not replace CI. Do not claim a check passed unless you ran it.
+Before you push, run `git fetch origin` and `make preflight`. It runs the CI policy check, the header check (`make check`), the README check and its tests, the commit checker tests, the commit checks (including the DCO sign-off) over your branch commits, the merge-conflict-marker check over the files your branch changes, the progress report check, the status generator tests, the status facts check, the status schema check, the CMake debug build with CTest (`make build-test`, which needs `cmake` and the `core` submodule) and the Makefile gate-target test (`make make-targets-test`). It keeps going after a failure and lists every failed step. `make hooks-install` (once per clone) makes `git push` run it; `make preflight-hook-off` turns that off in a clone and `git push --no-verify` skips it once. The hook leaves out the build and test step when the push changes only documentation, planning, status, scripts or hooks. It does not run `secret-scan`, it uses your local compiler, and it does not replace CI. Do not claim a check passed unless you ran it.
 
 The development environment is:
 
@@ -637,6 +637,12 @@ toolchain/VERSIONS.yaml
 ```
 
 CI should use the Kritva-defined toolchain.
+
+Only light checks start by themselves ([Kritva CI policy](https://github.com/KritvaOS/kritva-standard/blob/main/ci/CI_POLICY.md)).
+The light check builds with the compiler of the CI runner, so it is not evidence for a task. The builds in the
+development container (Debug, Release, ASan and UBSan) and the integration jobs are started by hand on the final
+commit. A pull request that changes C++ code names those runs or says that they are missing. Do not give a workflow
+an automatic trigger without an Owner decision; `make ci-policy-check` fails on it.
 
 ---
 

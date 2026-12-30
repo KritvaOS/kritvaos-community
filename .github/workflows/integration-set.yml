@@ -24,35 +24,50 @@
 #   - kritva-sense and kritva-motion: each repository's own test targets at its pinned commit.
 #   - The chain: the Sense-to-Motion harness with its negative controls, then a deliberate break (a checkout at
 #     the wrong commit) that must make the harness fail.
-#   - kritva-core: configure, build and the CTest suite at the pinned gitlink, nightly and on request only; the
-#     same build runs on every pull request in ci.yml (Build and Test).
+#   - kritva-core: configure, build and the CTest suite at the pinned gitlink.
+# It runs nightly, the Owner's choice of 2026-12-24, and on request; not on pull requests or pushes since the CI
+# policy (kritva-standard ci/CI_POLICY.md). The light check of a pull request does not run any of this.
 # Simulation and build only: no hardware, no physical or safety validation, and no readiness claim (DEP-004).
 # Core does not exchange data with Sense or Motion at these pins, so no Core-to-Sense or Core-to-Motion step exists.
 
 name: Integration set
+run-name: "${{ github.event_name == 'schedule' && 'Nightly' || 'Manual' }}: Integration set @ ${{ inputs.commit || github.sha }}"
 
 on:
   schedule:
     - cron: "23 2 * * *"
   workflow_dispatch:
-  pull_request:
-  push:
-    branches: [main]
+    inputs:
+      commit:
+        description: Full commit SHA to test. Empty means the head of the branch chosen above
+        type: string
+        default: ""
 
 permissions:
   contents: read
 
 concurrency:
-  group: integration-set-${{ github.ref }}
+  group: integration-set-${{ github.event_name }}-${{ inputs.commit || github.sha }}
   cancel-in-progress: true
+
+env:
+  SELECTED_SHA: ${{ inputs.commit || github.sha }}
 
 jobs:
   sense:
-    name: kritva-sense tests at its pin
+    name: ${{ github.event_name == 'schedule' && 'Nightly' || 'Manual' }} / community integration (kritva-sense tests at its pin) @ ${{ inputs.commit || github.sha }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ inputs.commit || github.sha }}
+
+      - name: Confirm the commit
+        run: |
+          echo "selected: $SELECTED_SHA"
+          echo "checkout: $(git rev-parse HEAD)"
+          test "$(git rev-parse HEAD)" = "$SELECTED_SHA"
 
       - name: Read the Sense pin from the integration manifest
         id: pins
@@ -80,11 +95,19 @@ jobs:
         run: make -C _pinned/sense test-unit
 
   motion:
-    name: kritva-motion tests at its pin
+    name: ${{ github.event_name == 'schedule' && 'Nightly' || 'Manual' }} / community integration (kritva-motion tests at its pin) @ ${{ inputs.commit || github.sha }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ inputs.commit || github.sha }}
+
+      - name: Confirm the commit
+        run: |
+          echo "selected: $SELECTED_SHA"
+          echo "checkout: $(git rev-parse HEAD)"
+          test "$(git rev-parse HEAD)" = "$SELECTED_SHA"
 
       - name: Read the Motion pin from the integration manifest
         id: pins
@@ -114,11 +137,19 @@ jobs:
         run: make -C _pinned/motion test
 
   chain:
-    name: Sense-to-Motion chain and its breaks
+    name: ${{ github.event_name == 'schedule' && 'Nightly' || 'Manual' }} / community integration (Sense-to-Motion chain and its breaks) @ ${{ inputs.commit || github.sha }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ inputs.commit || github.sha }}
+
+      - name: Confirm the commit
+        run: |
+          echo "selected: $SELECTED_SHA"
+          echo "checkout: $(git rev-parse HEAD)"
+          test "$(git rev-parse HEAD)" = "$SELECTED_SHA"
 
       - name: Read the pins from the integration manifest
         id: pins
@@ -170,12 +201,19 @@ jobs:
           echo "The harness failed as expected with Motion at the wrong commit."
 
   core:
-    name: kritva-core build and tests at its pin
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    name: ${{ github.event_name == 'schedule' && 'Nightly' || 'Manual' }} / community integration (kritva-core build and tests at its pin) @ ${{ inputs.commit || github.sha }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ inputs.commit || github.sha }}
+
+      - name: Confirm the commit
+        run: |
+          echo "selected: $SELECTED_SHA"
+          echo "checkout: $(git rev-parse HEAD)"
+          test "$(git rev-parse HEAD)" = "$SELECTED_SHA"
 
       - name: Confirm the core gitlink is the integration-set pin
         run: |

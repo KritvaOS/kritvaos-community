@@ -15,35 +15,49 @@
 # Author      : KritvaOS
 # Created     : 26-09-2026
 #==============================================================================
+# The complete build and test of this repository, started by hand only (kritva-standard ci/CI_POLICY.md). Its
+# result is the evidence for one exact commit; the light check of preflight.yml is not. To see the result on a
+# pull request's own page, choose its branch under "Use workflow from" and leave the commit empty.
 name: KritvaOS CI
+run-name: "Manual: KritvaOS CI (${{ inputs.configuration }}) @ ${{ inputs.commit || github.sha }}"
 
 on:
-  push:
-    branches:
-      - main
-      - master
-      - develop
-  pull_request:
-    branches:
-      - main
-      - master
-      - develop
+  workflow_dispatch:
+    inputs:
+      configuration:
+        description: complete runs all five. Any other choice runs one part and is not a complete result
+        type: choice
+        required: true
+        default: complete
+        options: [complete, toolchain, debug, release, asan, ubsan]
+      commit:
+        description: Full commit SHA to test. Empty means the head of the branch chosen above
+        type: string
+        default: ""
 
 permissions:
   contents: read
 
-concurrency:
-  group: kritvaos-ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+env:
+  SELECTED_SHA: ${{ inputs.commit || github.sha }}
 
 jobs:
   toolchain:
-    name: Toolchain Validation
+    name: Manual / community toolchain (kritvaos-dev:0.1) @ ${{ inputs.commit || github.sha }}
+    if: ${{ inputs.configuration == 'complete' || inputs.configuration == 'toolchain' }}
     runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ inputs.commit || github.sha }}
+
+      - name: Confirm the commit
+        run: |
+          echo "selected: $SELECTED_SHA"
+          echo "checkout: $(git rev-parse HEAD)"
+          test "$(git rev-parse HEAD)" = "$SELECTED_SHA"
 
       - name: Build KritvaOS development container
         run: |
@@ -73,12 +87,21 @@ jobs:
               --json
 
   build-and-test:
-    name: Build and Test
+    name: Manual / community full-regression (debug) @ ${{ inputs.commit || github.sha }}
+    if: ${{ inputs.configuration == 'complete' || inputs.configuration == 'debug' }}
     runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ inputs.commit || github.sha }}
+
+      - name: Confirm the commit
+        run: |
+          echo "selected: $SELECTED_SHA"
+          echo "checkout: $(git rev-parse HEAD)"
+          test "$(git rev-parse HEAD)" = "$SELECTED_SHA"
 
       # Only core is built. sense, mind, motion, skill, sdk and sim are registration-only:
       # none has a top-level CMakeLists.txt at its recorded commit, so fetching them is
@@ -137,16 +160,25 @@ jobs:
   # KOS-CI-001: Release and sanitizer builds of the full test suite, run in
   # the same development container as the Debug job.
   variants:
-    name: Build and Test (${{ matrix.preset }})
+    name: Manual / community full-regression (${{ matrix.preset }}) @ ${{ inputs.commit || github.sha }}
+    if: ${{ contains(fromJSON('["complete", "release", "asan", "ubsan"]'), inputs.configuration) }}
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
-        preset: [release, asan, ubsan]
+        preset: ${{ fromJSON(inputs.configuration == 'complete' && '["release", "asan", "ubsan"]' || format('["{0}"]', inputs.configuration)) }}
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ inputs.commit || github.sha }}
+
+      - name: Confirm the commit
+        run: |
+          echo "selected: $SELECTED_SHA"
+          echo "checkout: $(git rev-parse HEAD)"
+          test "$(git rev-parse HEAD)" = "$SELECTED_SHA"
 
       # Only core is built. sense, mind, motion, skill, sdk and sim are registration-only:
       # none has a top-level CMakeLists.txt at its recorded commit, so fetching them is
@@ -185,3 +217,38 @@ jobs:
             -w /workspaces/KritvaOS \
             kritvaos-dev:0.1 \
             ctest --test-dir build/${{ matrix.preset }} --output-on-failure --timeout 300
+
+  result:
+    name: Manual / community result (${{ inputs.configuration }}) @ ${{ inputs.commit || github.sha }}
+    needs: [toolchain, build-and-test, variants]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      # A part that was not selected or never started is reported as not run, never as passed.
+      - name: Record the result
+        env:
+          CONFIGURATION: ${{ inputs.configuration }}
+          TOOLCHAIN: ${{ needs.toolchain.result }}
+          DEBUG: ${{ needs.build-and-test.result }}
+          VARIANTS: ${{ needs.variants.result }}
+        run: |
+          jq -n --arg run "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" '
+            def word: {success: "PASSED", failure: "FAILED"}[.] // "NOT RUN";
+            (if env.CONFIGURATION == "complete" then "release, asan, ubsan"
+             elif env.VARIANTS == "skipped" then "variants" else env.CONFIGURATION end) as $variants
+            | {toolchain: (env.TOOLCHAIN | word), debug: (env.DEBUG | word), ($variants): (env.VARIANTS | word)} as $parts
+            | {kind: "manual-validation", validation: "full-regression", configuration: env.CONFIGURATION,
+               result: (if any($parts[]; . == "FAILED") then "FAILED"
+                        elif all($parts[]; . == "PASSED") then "PASSED"
+                        elif any($parts[]; . == "PASSED") then "PASSED, NOT COMPLETE" else "NOT RUN" end),
+               parts: $parts, selected_commit: env.SELECTED_SHA, workflow_commit: env.GITHUB_WORKFLOW_SHA,
+               run: $run, attempt: (env.GITHUB_RUN_ATTEMPT | tonumber)}' | tee manual-validation.json
+          { echo "## Manual validation: KritvaOS CI ($CONFIGURATION)"; echo '```json'; cat manual-validation.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep the result
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        with:
+          name: manual-validation
+          path: manual-validation.json
+          if-no-files-found: error
+          retention-days: 90
