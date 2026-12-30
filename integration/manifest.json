@@ -11,7 +11,7 @@
       {
         "name": "core",
         "repository": "KritvaOS/kritva-core",
-        "commit": "e437d810add62ae68fe0cf7e1633867d2b1957ab",
+        "commit": "0000000000000000000000000000000000000000",
         "tag": null,
         "tag_note": "No tag resolves to this commit; the nearest tag v0.1.0 is 14 commits earlier, so the pin is SHA-only.",
         "consumed_as": [

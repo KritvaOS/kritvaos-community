@@ -22,6 +22,8 @@ name: KritvaOS CI
 run-name: "Manual: KritvaOS CI (${{ inputs.configuration }}) @ ${{ inputs.commit || github.sha }}"
 
 on:
+  push:
+    branches: [none]
   workflow_dispatch:
     inputs:
       configuration:

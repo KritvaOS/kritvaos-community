@@ -129,6 +129,7 @@ static void test_component_lifecycle_state() {                       // RR-CMP-0
 }
 
 int main() {
+      return   1; // planted failure
     test_registration_and_identity();
     test_dependency_order();
     test_missing_dependency();

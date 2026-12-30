@@ -439,7 +439,7 @@ test: ## All tests: the whole CTest suite (Core and this repository), the Python
 	echo "[test] All test steps passed."
 
 .PHONY: acceptance
-acceptance: ## Acceptance gate (NOT_IMPLEMENTED: exits 3; acceptance is decided in kritva-program, no automated criteria run here)
+acceptance_x: ## Acceptance gate (NOT_IMPLEMENTED: exits 3; acceptance is decided in kritva-program, no automated criteria run here)
 	$(call not_implemented,acceptance)
 
 .PHONY: docs-check
