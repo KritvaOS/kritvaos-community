@@ -22,7 +22,6 @@
     name is the required check, with no condition and with a timeout of 10 minutes or less.
   - The workflows in AUTOMATIC start exactly as listed there.
   - Every other workflow is listed in MANUAL, starts by hand only and names the tested commit in its job names.
-  - The workflows in SCHEDULED may also start on exactly the schedule given there.
 Action pins are checked by check_action_pins.py. Exit 0 when every rule holds, 1 otherwise. Needs PyYAML
 (scripts/ci/requirements-ci.txt).
 """
@@ -44,11 +43,7 @@ AUTOMATIC = {
 }
 
 # Started by hand only. A new workflow for a long validation has to be added here.
-MANUAL = {"ci.yml", "sense-motion-harness.yml"}
-
-# The nightly run was the Owner's choice of 2026-12-24 (KCI-X-03). It stays until the Owner decides on it.
-SCHEDULED = {"integration-set.yml": [{"cron": "23 2 * * *"}]}
-NIGHTLY_OR_MANUAL = "${{ github.event_name == 'schedule' && 'Nightly' || 'Manual' }}"
+MANUAL = {"ci.yml", "integration-set.yml", "sense-motion-harness.yml"}
 
 
 def triggers(workflow):
@@ -81,24 +76,19 @@ def check_preflight(workflow):
     return errors
 
 
-def check_manual(workflow, schedule=None):
+def check_manual(workflow):
     errors = []
-    found = triggers(workflow)
-    if schedule is not None and found.get("schedule") == schedule:
-        found = {key: value for key, value in found.items() if key != "schedule"}
-    if set(found) != {"workflow_dispatch"}:
+    if set(triggers(workflow)) != {"workflow_dispatch"}:
         errors.append("has to start by hand only (workflow_dispatch)")
     for key, job in workflow["jobs"].items():
         name = job.get("name", "")
-        if schedule is not None:
-            name = name.replace(NIGHTLY_OR_MANUAL, "Manual")
         if not (name.startswith("Manual / ") and "sha" in "".join(re.findall(r"\$\{\{(.*?)\}\}", name))):
             errors.append(f"job {key}: the name has to start with 'Manual / ' and to hold the tested commit")
     return errors
 
 
 def check(directory):
-    expected = {PREFLIGHT, *AUTOMATIC, *MANUAL, *SCHEDULED}
+    expected = {PREFLIGHT, *AUTOMATIC, *MANUAL}
     present = {path.name for path in directory.glob("*.y*ml")}
     errors = [f"{name}: missing" for name in sorted(expected - present)]
     for name in sorted(present):
@@ -111,7 +101,7 @@ def check(directory):
             if triggers(workflow) != AUTOMATIC[name]:
                 found.append("the triggers differ from the ones in AUTOMATIC")
         else:
-            found += check_manual(workflow, SCHEDULED.get(name))
+            found += check_manual(workflow)
             if name not in expected:
                 found.append("is not listed in MANUAL (scripts/ci/check_ci_policy.py)")
         errors += [f"{name}: {error}" for error in found]

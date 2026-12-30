@@ -15,7 +15,7 @@
 # Author      : KritvaOS
 # Created     : 06-12-2026
 #==============================================================================
-# Started by hand only (kritva-standard ci/CI_POLICY.md). The Integration set runs the same harness every night.
+# Started by hand only (kritva-standard ci/CI_POLICY.md). The Integration set runs the same harness.
 name: Sense-to-Motion harness
 run-name: "Manual: Sense-to-Motion harness @ ${{ inputs.commit || github.sha }}"
 

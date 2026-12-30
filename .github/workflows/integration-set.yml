@@ -25,17 +25,15 @@
 #   - The chain: the Sense-to-Motion harness with its negative controls, then a deliberate break (a checkout at
 #     the wrong commit) that must make the harness fail.
 #   - kritva-core: configure, build and the CTest suite at the pinned gitlink.
-# It runs nightly, the Owner's choice of 2026-12-24, and on request; not on pull requests or pushes since the CI
-# policy (kritva-standard ci/CI_POLICY.md). The light check of a pull request does not run any of this.
+# It is started by hand only (Owner's decision of 2026-12-30, which ends the nightly run of 2026-12-24), under the
+# CI policy (kritva-standard ci/CI_POLICY.md). The light check of a pull request does not run any of this.
 # Simulation and build only: no hardware, no physical or safety validation, and no readiness claim (DEP-004).
 # Core does not exchange data with Sense or Motion at these pins, so no Core-to-Sense or Core-to-Motion step exists.
 
 name: Integration set
-run-name: "${{ github.event_name == 'schedule' && 'Nightly' || 'Manual' }}: Integration set @ ${{ inputs.commit || github.sha }}"
+run-name: "Manual: Integration set @ ${{ inputs.commit || github.sha }}"
 
 on:
-  schedule:
-    - cron: "23 2 * * *"
   workflow_dispatch:
     inputs:
       commit:
@@ -47,7 +45,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: integration-set-${{ github.event_name }}-${{ inputs.commit || github.sha }}
+  group: integration-set-${{ inputs.commit || github.sha }}
   cancel-in-progress: true
 
 env:
@@ -55,7 +53,7 @@ env:
 
 jobs:
   sense:
-    name: ${{ github.event_name == 'schedule' && 'Nightly' || 'Manual' }} / community integration (kritva-sense tests at its pin) @ ${{ inputs.commit || github.sha }}
+    name: Manual / community integration (kritva-sense tests at its pin) @ ${{ inputs.commit || github.sha }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -95,7 +93,7 @@ jobs:
         run: make -C _pinned/sense test-unit
 
   motion:
-    name: ${{ github.event_name == 'schedule' && 'Nightly' || 'Manual' }} / community integration (kritva-motion tests at its pin) @ ${{ inputs.commit || github.sha }}
+    name: Manual / community integration (kritva-motion tests at its pin) @ ${{ inputs.commit || github.sha }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -137,7 +135,7 @@ jobs:
         run: make -C _pinned/motion test
 
   chain:
-    name: ${{ github.event_name == 'schedule' && 'Nightly' || 'Manual' }} / community integration (Sense-to-Motion chain and its breaks) @ ${{ inputs.commit || github.sha }}
+    name: Manual / community integration (Sense-to-Motion chain and its breaks) @ ${{ inputs.commit || github.sha }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -201,7 +199,7 @@ jobs:
           echo "The harness failed as expected with Motion at the wrong commit."
 
   core:
-    name: ${{ github.event_name == 'schedule' && 'Nightly' || 'Manual' }} / community integration (kritva-core build and tests at its pin) @ ${{ inputs.commit || github.sha }}
+    name: Manual / community integration (kritva-core build and tests at its pin) @ ${{ inputs.commit || github.sha }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:

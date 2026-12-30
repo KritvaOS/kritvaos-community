@@ -197,7 +197,7 @@ A run recorded in the evidence file is a fact about a commit, not acceptance. A 
 
 ## 11. Build, Test, Regression and Validation
 
-CI runs six workflows, following the [Kritva CI policy](https://github.com/KritvaOS/kritva-standard/blob/main/ci/CI_POLICY.md): `Preflight`, `commit-message-check` and `secret-scan` start by themselves, and the long validations are started by hand (**Actions**, the workflow, **Run workflow**). `Integration set` also runs nightly. `make check` is a local command and is not the same as CI.
+CI runs six workflows, following the [Kritva CI policy](https://github.com/KritvaOS/kritva-standard/blob/main/ci/CI_POLICY.md): `Preflight`, `commit-message-check` and `secret-scan` start by themselves, and the long validations are started by hand (**Actions**, the workflow, **Run workflow**). Nothing runs on a schedule. `make check` is a local command and is not the same as CI.
 
 | Workflow | Trigger | What it runs |
 |---|---|---|
@@ -206,7 +206,7 @@ CI runs six workflows, following the [Kritva CI policy](https://github.com/Kritv
 | `commit-message-check` | pull requests | the unit tests of both commit checkers, then `check_commit_messages.py` on the commits in the pull request (rejects session trailers and links) and `check_commit_format.py` on the same commits (the D-053 form; blocking since D-061) |
 | `secret-scan` | push; pull requests; manual dispatch | gitleaks |
 | `Sense-to-Motion harness` | by hand, on one exact commit | reads the D-201 pins of kritva-sense and kritva-motion from [integration/manifest.json](integration/manifest.json), checks both out at those commits and runs `make test-sense-motion` (simulation only) |
-| `Integration set` | nightly; by hand, on one exact commit | integration set IS-001 at the pins in [integration/manifest.json](integration/manifest.json), as the Owner chose for the first integration job (KCI-X-03, 2026-12-24): kritva-sense `make test-unit` and kritva-motion `make test` at their pins; the Sense-to-Motion chain with its negative controls (`make test-sense-motion`); a deliberate break (Motion at the wrong commit) that must fail the harness; and the kritva-core Debug build and `ctest` at the pinned gitlink. Simulation and build only: Core exchanges no data with Sense or Motion at these pins, so no step connects them, and no hardware, safety or readiness claim is made |
+| `Integration set` | by hand, on one exact commit | integration set IS-001 at the pins in [integration/manifest.json](integration/manifest.json), as the Owner chose for the first integration job (KCI-X-03, 2026-12-24): kritva-sense `make test-unit` and kritva-motion `make test` at their pins; the Sense-to-Motion chain with its negative controls (`make test-sense-motion`); a deliberate break (Motion at the wrong commit) that must fail the harness; and the kritva-core Debug build and `ctest` at the pinned gitlink. Simulation and build only: Core exchanges no data with Sense or Motion at these pins, so no step connects them, and no hardware, safety or readiness claim is made |
 
 The planning record once said Release, ASan and UBSan results were local evidence only. KOS-CI-001 (Release, ASan and UBSan in CI) is now CLOSED (kritva-program gate record C011), and D-143 made those jobs required checks. Under the CI policy they are started by hand; a pull request that changes C++ code names its `KritvaOS CI` run on the final commit, or says that it is missing. A CI run is a fact about a commit, not acceptance.
 

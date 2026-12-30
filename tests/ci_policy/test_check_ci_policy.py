@@ -105,8 +105,9 @@ class CiPolicy(unittest.TestCase):
         self.change("secret-scan.yml", "  pull_request:\n", "")
         self.assert_error("secret-scan.yml: the triggers differ")
 
-    def test_another_schedule_than_the_decided_one(self):
-        self.change("integration-set.yml", "23 2 * * *", "23 * * * *")
+    def test_nightly_run_of_the_integration_set(self):
+        self.change("integration-set.yml", "  workflow_dispatch:\n",
+                    "  schedule:\n    - cron: \"23 2 * * *\"\n  workflow_dispatch:\n")
         self.assert_error("integration-set.yml: has to start by hand only")
 
 
