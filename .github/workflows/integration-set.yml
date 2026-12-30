@@ -2,42 +2,34 @@
 # Copyright (c) 2026 Kritva Robotics Private Limited.
 # SPDX-License-Identifier: Apache-2.0
 #
-# File        : integration-set.yml
-# Description : Integration set IS-001 (Core, Sense, Motion): each tested at its pin, then the chain and its breaks
+# File        : ci.yml
+# Description : Continuous integration workflow for KritvaOS
 #
 # Component   : Infrastructure
 # Module      : CI
 # Layer       : Development Infrastructure
 #
-# Requirements: CI-001; audit finding KCI-X-03
+# Requirements: CI-001
 # API         : GitHub Actions workflow
 #
 # Author      : KritvaOS
-# Created     : 24-12-2026
+# Created     : 26-09-2026
 #==============================================================================
-
-# Integration set IS-001 of integration/manifest.json (kritva-program D-235): Core, Sense and Motion, as the
-# Owner chose for the first integration job (2026-12-24). Every pin is read from the manifest; this workflow
-# changes no pin, no gitlink and no other repository. It is not a required check.
-#
-# What it runs:
-#   - kritva-sense and kritva-motion: each repository's own test targets at its pinned commit.
-#   - The chain: the Sense-to-Motion harness with its negative controls, then a deliberate break (a checkout at
-#     the wrong commit) that must make the harness fail.
-#   - kritva-core: configure, build and the CTest suite at the pinned gitlink.
-# It runs nightly, the Owner's choice of 2026-12-24, and on request; not on pull requests or pushes since the CI
-# policy (kritva-standard ci/CI_POLICY.md). The light check of a pull request does not run any of this.
-# Simulation and build only: no hardware, no physical or safety validation, and no readiness claim (DEP-004).
-# Core does not exchange data with Sense or Motion at these pins, so no Core-to-Sense or Core-to-Motion step exists.
-
-name: Integration set
-run-name: "${{ github.event_name == 'schedule' && 'Nightly' || 'Manual' }}: Integration set @ ${{ inputs.commit || github.sha }}"
+# The complete build and test of this repository, started by hand only (kritva-standard ci/CI_POLICY.md). Its
+# result is the evidence for one exact commit; the light check of preflight.yml is not. To see the result on a
+# pull request's own page, choose its branch under "Use workflow from" and leave the commit empty.
+name: KritvaOS CI
+run-name: "Manual: KritvaOS CI (${{ inputs.configuration }}) @ ${{ inputs.commit || github.sha }}"
 
 on:
-  schedule:
-    - cron: "23 2 * * *"
   workflow_dispatch:
     inputs:
+      configuration:
+        description: complete runs all five. Any other choice runs one part and is not a complete result
+        type: choice
+        required: true
+        default: complete
+        options: [complete, toolchain, debug, release, asan, ubsan]
       commit:
         description: Full commit SHA to test. Empty means the head of the branch chosen above
         type: string
@@ -46,20 +38,18 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: integration-set-${{ github.event_name }}-${{ inputs.commit || github.sha }}
-  cancel-in-progress: true
-
 env:
   SELECTED_SHA: ${{ inputs.commit || github.sha }}
 
 jobs:
-  sense:
-    name: ${{ github.event_name == 'schedule' && 'Nightly' || 'Manual' }} / community integration (kritva-sense tests at its pin) @ ${{ inputs.commit || github.sha }}
+  toolchain:
+    name: Manual / community toolchain (kritvaos-dev:0.1) @ ${{ inputs.commit || github.sha }}
+    if: ${{ inputs.configuration == 'complete' || inputs.configuration == 'toolchain' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - name: Checkout repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           ref: ${{ inputs.commit || github.sha }}
 
@@ -69,37 +59,41 @@ jobs:
           echo "checkout: $(git rev-parse HEAD)"
           test "$(git rev-parse HEAD)" = "$SELECTED_SHA"
 
-      - name: Read the Sense pin from the integration manifest
-        id: pins
-        run: echo "sense=$(python3 scripts/check_integration_manifest.py --print-pin sense)" >> "$GITHUB_OUTPUT"
+      - name: Build KritvaOS development container
+        run: |
+          docker build \
+            -f .devcontainer/Dockerfile \
+            -t kritvaos-dev:0.1 \
+            .
 
-      - name: Check out kritva-sense at its pin
-        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
-        with:
-          repository: KritvaOS/kritva-sense
-          ref: ${{ steps.pins.outputs.sense }}
-          path: _pinned/sense
-          fetch-depth: 0
-          persist-credentials: false
+      - name: Validate CI toolchain
+        run: |
+          docker run --rm \
+            -v "${{ github.workspace }}:/workspaces/KritvaOS" \
+            -w /workspaces/KritvaOS \
+            kritvaos-dev:0.1 \
+            python3 scripts/check_toolchain.py \
+              --profile ci \
+              --strict
 
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
-        with:
-          python-version: "3.12.16"
+      - name: Validate toolchain JSON
+        run: |
+          docker run --rm \
+            -v "${{ github.workspace }}:/workspaces/KritvaOS" \
+            -w /workspaces/KritvaOS \
+            kritvaos-dev:0.1 \
+            python3 scripts/check_toolchain.py \
+              --profile ci \
+              --json
 
-      - name: Confirm the checkout is at the pin
-        run: test "$(git -C _pinned/sense rev-parse HEAD)" = "${{ steps.pins.outputs.sense }}"
-
-      # Sense's own unit, packaging and security tests (its make test-unit) at the pinned commit. The
-      # integration and regression targets exit 3 (NOT_IMPLEMENTED) at this commit, so they are not run.
-      - name: Run kritva-sense test-unit
-        run: make -C _pinned/sense test-unit
-
-  motion:
-    name: ${{ github.event_name == 'schedule' && 'Nightly' || 'Manual' }} / community integration (kritva-motion tests at its pin) @ ${{ inputs.commit || github.sha }}
+  build-and-test:
+    name: Manual / community full-regression (debug) @ ${{ inputs.commit || github.sha }}
+    if: ${{ inputs.configuration == 'complete' || inputs.configuration == 'debug' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - name: Checkout repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           ref: ${{ inputs.commit || github.sha }}
 
@@ -109,139 +103,152 @@ jobs:
           echo "checkout: $(git rev-parse HEAD)"
           test "$(git rev-parse HEAD)" = "$SELECTED_SHA"
 
-      - name: Read the Motion pin from the integration manifest
-        id: pins
-        run: echo "motion=$(python3 scripts/check_integration_manifest.py --print-pin motion)" >> "$GITHUB_OUTPUT"
-
-      - name: Check out kritva-motion at its pin
-        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
-        with:
-          repository: KritvaOS/kritva-motion
-          ref: ${{ steps.pins.outputs.motion }}
-          path: _pinned/motion
-          persist-credentials: false
-
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
-        with:
-          python-version: "3.12.16"
-
-      - name: Confirm the checkout is at the pin
-        run: test "$(git -C _pinned/motion rev-parse HEAD)" = "${{ steps.pins.outputs.motion }}"
-
-      # Motion's own pinned test dependencies (exact versions, test-only), installed as Motion's own CI does.
-      - name: Install kritva-motion test dependencies
-        run: python3 -m pip install -r _pinned/motion/requirements-test.txt
-
-      # Motion's own unit, integration and regression gates (its make test) at the pinned commit.
-      - name: Run kritva-motion test
-        run: make -C _pinned/motion test
-
-  chain:
-    name: ${{ github.event_name == 'schedule' && 'Nightly' || 'Manual' }} / community integration (Sense-to-Motion chain and its breaks) @ ${{ inputs.commit || github.sha }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
-        with:
-          ref: ${{ inputs.commit || github.sha }}
-
-      - name: Confirm the commit
-        run: |
-          echo "selected: $SELECTED_SHA"
-          echo "checkout: $(git rev-parse HEAD)"
-          test "$(git rev-parse HEAD)" = "$SELECTED_SHA"
-
-      - name: Read the pins from the integration manifest
-        id: pins
-        run: |
-          echo "sense=$(python3 scripts/check_integration_manifest.py --print-pin sense)" >> "$GITHUB_OUTPUT"
-          echo "motion=$(python3 scripts/check_integration_manifest.py --print-pin motion)" >> "$GITHUB_OUTPUT"
-
-      - name: Check out kritva-sense at its pin
-        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
-        with:
-          repository: KritvaOS/kritva-sense
-          ref: ${{ steps.pins.outputs.sense }}
-          path: _pinned/sense
-          persist-credentials: false
-
-      - name: Check out kritva-motion at its pin
-        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
-        with:
-          repository: KritvaOS/kritva-motion
-          ref: ${{ steps.pins.outputs.motion }}
-          path: _pinned/motion
-          persist-credentials: false
-
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
-        with:
-          python-version: "3.12.16"
-
-      # The harness and its negative controls: an invalid, stale or other-version Sense sample issues no
-      # command; a command over Motion's joint limit is refused; a checkout at the wrong commit is reported.
-      - name: Run the chain with its negative controls
-        env:
-          KRITVA_SENSE_DIR: ${{ github.workspace }}/_pinned/sense
-          KRITVA_MOTION_DIR: ${{ github.workspace }}/_pinned/motion
-        run: make test-sense-motion
-
-      # A deliberate break: the Motion checkout is replaced by one at another commit. The harness must fail;
-      # if it passes, this step fails the job.
-      - name: Deliberate break, the harness must fail
-        env:
-          KRITVA_SENSE_DIR: ${{ github.workspace }}/_pinned/sense
-          KRITVA_MOTION_DIR: ${{ github.workspace }}/_pinned/sense
-        run: |
-          if make test-sense-motion > break.log 2>&1; then
-            cat break.log
-            echo "::error::the harness passed with Motion at the wrong commit"
-            exit 1
-          fi
-          grep -F "the pin is ${{ steps.pins.outputs.motion }}" break.log
-          echo "The harness failed as expected with Motion at the wrong commit."
-
-  core:
-    name: ${{ github.event_name == 'schedule' && 'Nightly' || 'Manual' }} / community integration (kritva-core build and tests at its pin) @ ${{ inputs.commit || github.sha }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
-        with:
-          ref: ${{ inputs.commit || github.sha }}
-
-      - name: Confirm the commit
-        run: |
-          echo "selected: $SELECTED_SHA"
-          echo "checkout: $(git rev-parse HEAD)"
-          test "$(git rev-parse HEAD)" = "$SELECTED_SHA"
-
-      - name: Confirm the core gitlink is the integration-set pin
-        run: |
-          pin="$(python3 scripts/check_integration_manifest.py --print-pin core)"
-          link="$(git ls-tree HEAD core | awk '{print $3}')"
-          echo "pin $pin, gitlink $link"
-          test "$pin" = "$link"
-
+      # Only core is built. sense, mind, motion, skill, sdk and sim are registration-only:
+      # none has a top-level CMakeLists.txt at its recorded commit, so fetching them is
+      # wasted time. If one gains a top-level CMakeLists.txt and is added to the build,
+      # add its path to this command (D-142).
       - name: Fetch the core submodule
         run: git submodule update --init --recursive -- core
 
       - name: Build KritvaOS development container
-        run: docker build -f .devcontainer/Dockerfile -t kritvaos-dev:0.1 .
+        run: |
+          docker build \
+            -f .devcontainer/Dockerfile \
+            -t kritvaos-dev:0.1 \
+            .
 
       - name: Configure (Debug)
         run: |
           docker run --rm --user "$(id -u):$(id -g)" \
-            -v "${{ github.workspace }}:/workspaces/KritvaOS" -w /workspaces/KritvaOS \
-            kritvaos-dev:0.1 cmake --preset debug
+            -v "${{ github.workspace }}:/workspaces/KritvaOS" \
+            -w /workspaces/KritvaOS \
+            kritvaos-dev:0.1 \
+            cmake --preset debug
 
       - name: Build
         run: |
           docker run --rm --user "$(id -u):$(id -g)" \
-            -v "${{ github.workspace }}:/workspaces/KritvaOS" -w /workspaces/KritvaOS \
-            kritvaos-dev:0.1 cmake --build build/debug
+            -v "${{ github.workspace }}:/workspaces/KritvaOS" \
+            -w /workspaces/KritvaOS \
+            kritvaos-dev:0.1 \
+            cmake --build build/debug
 
-      - name: Test (CTest)
+      - name: Test (Core and KOS-I2 runtime, unit/integration/sanity)
         run: |
           docker run --rm --user "$(id -u):$(id -g)" \
-            -v "${{ github.workspace }}:/workspaces/KritvaOS" -w /workspaces/KritvaOS \
-            kritvaos-dev:0.1 ctest --test-dir build/debug --output-on-failure
+            -v "${{ github.workspace }}:/workspaces/KritvaOS" \
+            -w /workspaces/KritvaOS \
+            kritvaos-dev:0.1 \
+            ctest --test-dir build/debug --output-on-failure
+
+      - name: Makefile gate targets (tests/make_targets)
+        run: python3 -m unittest discover -s tests/make_targets -v
+
+      - name: Source header check
+        run: python3 scripts/lint/check_source_headers.py --mode tracked --strict
+
+      # KCI-COMM-08: clang-format 18 ratchet against config/clang_format_baseline.json,
+      # in the development container, which has the toolchain's clang-format.
+      - name: Format check (clang-format ratchet)
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" \
+            -v "${{ github.workspace }}:/workspaces/KritvaOS" \
+            -w /workspaces/KritvaOS \
+            kritvaos-dev:0.1 \
+            sh -c 'python3 -m unittest discover -s tests/format_check -v && python3 scripts/lint/check_format.py'
+
+  # KOS-CI-001: Release and sanitizer builds of the full test suite, run in
+  # the same development container as the Debug job.
+  variants:
+    name: Manual / community full-regression (${{ matrix.preset }}) @ ${{ inputs.commit || github.sha }}
+    if: ${{ contains(fromJSON('["complete", "release", "asan", "ubsan"]'), inputs.configuration) }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        preset: ${{ fromJSON(inputs.configuration == 'complete' && '["release", "asan", "ubsan"]' || format('["{0}"]', inputs.configuration)) }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ inputs.commit || github.sha }}
+
+      - name: Confirm the commit
+        run: |
+          echo "selected: $SELECTED_SHA"
+          echo "checkout: $(git rev-parse HEAD)"
+          test "$(git rev-parse HEAD)" = "$SELECTED_SHA"
+
+      # Only core is built. sense, mind, motion, skill, sdk and sim are registration-only:
+      # none has a top-level CMakeLists.txt at its recorded commit, so fetching them is
+      # wasted time. If one gains a top-level CMakeLists.txt and is added to the build,
+      # add its path to this command (D-142).
+      - name: Fetch the core submodule
+        run: git submodule update --init --recursive -- core
+
+      - name: Build KritvaOS development container
+        run: |
+          docker build \
+            -f .devcontainer/Dockerfile \
+            -t kritvaos-dev:0.1 \
+            .
+
+      - name: Configure
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" \
+            -v "${{ github.workspace }}:/workspaces/KritvaOS" \
+            -w /workspaces/KritvaOS \
+            kritvaos-dev:0.1 \
+            cmake --preset ${{ matrix.preset }}
+
+      - name: Build
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" \
+            -v "${{ github.workspace }}:/workspaces/KritvaOS" \
+            -w /workspaces/KritvaOS \
+            kritvaos-dev:0.1 \
+            cmake --build build/${{ matrix.preset }}
+
+      - name: Test
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" \
+            -v "${{ github.workspace }}:/workspaces/KritvaOS" \
+            -w /workspaces/KritvaOS \
+            kritvaos-dev:0.1 \
+            ctest --test-dir build/${{ matrix.preset }} --output-on-failure --timeout 300
+
+  result:
+    name: Manual / community result (${{ inputs.configuration }}) @ ${{ inputs.commit || github.sha }}
+    needs: [toolchain, build-and-test, variants]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      # A part that was not selected or never started is reported as not run, never as passed.
+      - name: Record the result
+        env:
+          CONFIGURATION: ${{ inputs.configuration }}
+          TOOLCHAIN: ${{ needs.toolchain.result }}
+          DEBUG: ${{ needs.build-and-test.result }}
+          VARIANTS: ${{ needs.variants.result }}
+        run: |
+          jq -n --arg run "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" '
+            def word: {success: "PASSED", failure: "FAILED"}[.] // "NOT RUN";
+            (if env.CONFIGURATION == "complete" then "release, asan, ubsan"
+             elif env.VARIANTS == "skipped" then "variants" else env.CONFIGURATION end) as $variants
+            | {toolchain: (env.TOOLCHAIN | word), debug: (env.DEBUG | word), ($variants): (env.VARIANTS | word)} as $parts
+            | {kind: "manual-validation", validation: "full-regression", configuration: env.CONFIGURATION,
+               result: (if any($parts[]; . == "FAILED") then "FAILED"
+                        elif all($parts[]; . == "PASSED") then "PASSED"
+                        elif any($parts[]; . == "PASSED") then "PASSED, NOT COMPLETE" else "NOT RUN" end),
+               parts: $parts, selected_commit: env.SELECTED_SHA, workflow_commit: env.GITHUB_WORKFLOW_SHA,
+               run: $run, attempt: (env.GITHUB_RUN_ATTEMPT | tonumber)}' | tee manual-validation.json
+          { echo "## Manual validation: KritvaOS CI ($CONFIGURATION)"; echo '```json'; cat manual-validation.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep the result
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        with:
+          name: manual-validation
+          path: manual-validation.json
+          if-no-files-found: error
+          retention-days: 90
