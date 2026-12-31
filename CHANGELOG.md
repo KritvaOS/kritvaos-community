@@ -14,6 +14,11 @@ architecture, hardware, verification, and breaking changes.
 
 ### Added
 
+- `make e2e` runs the first simulated slice, Sense to Motion: it is another name for `make test-sense-motion`.
+  `tests/python/sense_motion/README.md` records the slice's eight pass criteria as the Owner settled them on
+  2026-12-31, with the slice run in CI only when started by hand (KCI-X-21). The README command table lists both
+  names. No test changes.
+
 - Light automatic CI (Kritva CI policy, kritva-standard `ci/CI_POLICY.md`, approved by the Owner on 2026-12-30): one workflow, `Preflight`, with the check `Preflight (light)`, replaces `Source Header Check`, `Status Report Check`, `readme-check`, `progress-check` and `integration-manifest`, runs the Makefile gate-target test and the clang-format ratchet of `KritvaOS CI`, and builds and runs this repository's own CTest tests in Debug (`make test-light`, on the runner's compiler). `KritvaOS CI`, `Integration set` and `Sense-to-Motion harness` no longer start on pull requests and pushes: they are started by hand on one exact commit, and the nightly run of `Integration set` ends (Owner's decision of 2026-12-30). `scripts/ci/check_ci_policy.py` (`make ci-policy-check`) fails when a workflow gets another automatic trigger. No test, script or pin changes.
 - Integration set workflow (`.github/workflows/integration-set.yml`, audit finding KCI-X-03): integration set IS-001 (Core, Sense, Motion, the Owner's choice of 2026-12-24) at the pins in `integration/manifest.json`. It runs kritva-sense `make test-unit` and kritva-motion `make test` at their pins, the Sense-to-Motion harness with new negative controls (`tests/python/sense_motion/test_negative_controls.py`: stale, producer-invalid, non-conformant and other-version samples issue no command; a command over Motion's joint limit is refused; a checkout at the wrong commit fails), a deliberate break that must fail the harness, and the kritva-core Debug build and CTest suite at the pinned gitlink. The harness gains `usable()`, `Run.act_if_usable()` and `Run.submit_velocity()`; its existing tests are unchanged. Not a required check. No pin, gitlink or other repository changes. Simulation and build only; Core exchanges no data with Sense or Motion at these pins, so no step connects them.
 
