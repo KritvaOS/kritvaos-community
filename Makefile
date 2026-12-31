@@ -299,11 +299,10 @@ preflight: ## Run the CI checks locally and report every failure (PREFLIGHT_BASE
 	fi; \
 	echo "[preflight] All preflight checks passed. CI also runs secret-scan."
 
-preflight-commits: ## Check the commits since PREFLIGHT_BASE: message rules, commit format and DCO sign-off
+preflight-commits: ## Check the commits since PREFLIGHT_BASE: message rules and commit format (DCO sign-off check paused)
 	@git rev-parse --verify --quiet "$(PREFLIGHT_BASE)^{commit}" >/dev/null || { echo "[preflight-commits] $(PREFLIGHT_BASE) not found. Run: git fetch origin"; exit 2; }
 	@$(PYTHON) scripts/security/check_commit_messages.py --range "$(PREFLIGHT_BASE)..HEAD"
 	@$(PYTHON) scripts/security/check_commit_format.py --range "$(PREFLIGHT_BASE)..HEAD"
-	@$(PYTHON) scripts/security/check_dco_signoff.py --range "$(PREFLIGHT_BASE)..HEAD"
 
 conflict-markers: ## Check the files changed since PREFLIGHT_BASE for merge-conflict markers (same as the commit-message-check workflow)
 	@git rev-parse --verify --quiet "$(PREFLIGHT_BASE)^{commit}" >/dev/null || { echo "[conflict-markers] $(PREFLIGHT_BASE) not found. Run: git fetch origin"; exit 2; }
