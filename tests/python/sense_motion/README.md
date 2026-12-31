@@ -76,4 +76,25 @@ no step connects Core to the other two; the policy is the harness's own; Mind, S
 the integration set. A pass is a software and simulation fact about these pins, not hardware, safety or
 readiness evidence.
 
+## First simulated slice: pass criteria (KCI-X-21)
+
+This harness is the first simulated vertical slice, Sense to Motion, hosted in this repository. The Owner settled
+its pass criteria on 2026-12-31 (chat: "Agree with all three", on keeping the slice here, running it by hand on
+one commit, and adding `make e2e`), from the eight proposed on 2026-12-23, with the eighth changed to a run started
+by hand. Software and simulation only.
+
+| # | Criterion | Where it is checked |
+|---|---|---|
+| 1 | Runs at the integration-set pins and fails on any mismatch | `test_checkouts_are_at_the_pinned_shas`; the pin control in `test_negative_controls.py` |
+| 2 | Every Sense sample passes Sense's reference validator before use | the harness consumer (`harness.py`) |
+| 3 | The policy acts at and above its boundary only, and below it issues no command | `test_the_policy_acts_at_and_above_the_boundary_only`, `test_a_sample_below_the_threshold_issues_no_command` |
+| 4 | Motion admits the command and it completes with the expected outcome on the S1 simulator | `test_seed_7_command_completes_when_the_duration_elapses` |
+| 5 | Two runs with the same seed give identical records, and replaying the journal on a fresh engine reproduces the command record | `test_the_run_is_deterministic`, `test_replaying_the_input_journal_reproduces_the_command` |
+| 6 | An invalid or stale sample issues no command, and a command outside Motion's limits is refused | `test_negative_controls.py` (table above) |
+| 7 | `make e2e` runs the slice | `make e2e`, another name for `make test-sense-motion` |
+| 8 | The slice runs in CI when started by hand on one exact commit, under the Kritva CI policy; it is not a required check | the `Sense-to-Motion harness` and `Integration set` workflows |
+
+For the next milestone, not this one: this repository exports a scenario record that Sim's conformance suite
+accepts. No physical, safety or runtime claim.
+
 Changing a pin needs a decision in kritva-program and an update to `pins.py`, the workflow and this file together.

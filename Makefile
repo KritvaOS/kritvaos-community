@@ -422,6 +422,9 @@ test-regression: ## Regression tests (NOT_IMPLEMENTED: exits 3; no regression in
 test-sense-motion: ## Sense-to-Motion simulation harness (set KRITVA_SENSE_DIR and KRITVA_MOTION_DIR to the pinned checkouts)
 	python3 -m unittest discover -s tests/python/sense_motion -p 'test_*.py' -v
 
+.PHONY: e2e
+e2e: test-sense-motion ## First simulated slice, Sense to Motion: another name for test-sense-motion (set KRITVA_SENSE_DIR and KRITVA_MOTION_DIR to the pinned checkouts)
+
 .PHONY: make-targets-test
 make-targets-test: ## Check that the gate targets run real checks or exit 3 (tests/make_targets)
 	@$(PYTHON) -m unittest discover -s tests/make_targets
